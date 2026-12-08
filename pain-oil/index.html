@@ -2516,6 +2516,21 @@ function initSocialProof(){
 .reel-btn{flex:0 0 auto;display:inline-block;background:linear-gradient(135deg,#C9A227,#a88417);color:#1d1a10;font-weight:800;font-size:12.5px;padding:10px 13px;border-radius:10px;text-decoration:none;white-space:nowrap;box-shadow:0 4px 12px rgba(201,162,39,.3)}
 .reel-btn:hover{filter:brightness(1.07)}
 .reel-btn:focus-visible{outline:3px solid #0E3B2E;outline-offset:2px}
+.reel-shield{position:absolute;inset:0;z-index:2;background:transparent;touch-action:pan-y}
+@media(max-width:759px){
+  .po-merge .vcar-item{flex:0 0 76%}
+  .po-merge .vcar-track{gap:10px}
+  .po-merge .vcar-arrow{display:none}
+  .po-merge .vcar-dots{margin-top:10px}
+  .po-merge .reel-buy{padding:6px;gap:6px;margin-top:7px}
+  .po-merge .reel-prod{gap:6px}
+  .po-merge .reel-prod img{width:34px;height:34px;border-radius:8px}
+  .po-merge .reel-info b{font-size:10.5px}
+  .po-merge .reel-info span{font-size:11px}
+  .po-merge .reel-info strong{font-size:13.5px}
+  .po-merge .reel-btn{padding:8px 10px;font-size:12px;border-radius:9px}
+  .po-merge .vcar-cap{font-size:11.5px;margin-top:6px}
+}
 @media(max-width:520px){.vcar-arrow{width:34px;height:34px;font-size:19px}.vcar-prev{left:-4px}.vcar-next{right:-4px}}
 @media(prefers-reduced-motion:reduce){.vcar-track{transition:none}}
 
@@ -2746,6 +2761,7 @@ footer.site-foot .wrap{padding:0 16px;font-size:13.5px}
       track.style.transition='';
       if(e&&typeof e.clientX==='number'){
         var dx=e.clientX-sx;
+        if(Math.abs(dx)>10)window.__vcarMoved=Date.now();
         if(Math.abs(dx)>45){go(dx<0?idx+1:idx-1);return;}
       }
       render();
@@ -2789,13 +2805,17 @@ function vfacPlay(btn){
   box.appendChild(f);
 }
 function vfacStop(item){
-  var box=item&&item.querySelector?item.querySelector('.vid.vfac'):null;if(!box)return;
+  var box=item&&item.querySelector?item.querySelector('.vid.vfac, .vid.reel-vid'):null;if(!box)return;
   var f=box.querySelector('iframe');if(f)f.remove();
+  var sh=box.querySelector('.reel-shield');if(sh)sh.remove();
+  var fc=box.querySelector('.yt-facade');if(fc)fc.style.visibility='';
   var b=box.querySelector('.vfac-btn');if(b)b.style.display='';
+  box.classList.remove('playing');
   delete box.dataset.playing;
 }
 /* YouTube facade: load iframe only on click — saves ~1MB + connections on page load */
 document.addEventListener('click',function(e){
+  if(Date.now()-(window.__vcarMoved||0)<400)return; /* drag ke baad galti se play na ho */
   var b=e.target&&e.target.closest?e.target.closest('.yt-facade'):null;
   if(!b||!b.dataset||!b.dataset.yt)return;
   var box=b.parentNode;
@@ -2803,6 +2823,7 @@ document.addEventListener('click',function(e){
   Array.prototype.forEach.call(document.querySelectorAll('.vid.playing'),function(v){
     if(v===box)return;
     var of=v.querySelector('iframe');if(of)of.remove();
+    var os=v.querySelector('.reel-shield');if(os)os.remove();
     var ob=v.querySelector('.yt-facade');if(ob)ob.style.visibility='';
     v.classList.remove('playing');
   });
@@ -2814,6 +2835,11 @@ document.addEventListener('click',function(e){
   f.allowFullscreen=true;
   f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:0';
   box.appendChild(f);
+  /* video par bhi left-right swipe se carousel slide ho */
+  var sh=document.createElement('div');
+  sh.className='reel-shield';
+  sh.setAttribute('aria-hidden','true');
+  box.appendChild(sh);
   b.style.visibility='hidden';
   box.classList.add('playing');
 });
