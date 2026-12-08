@@ -198,10 +198,14 @@
   if (typeof document !== "undefined") {
     document.addEventListener("input", onInput, true);
     document.addEventListener("change", onInput, true);
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", installEmailField);
-    } else {
-      installEmailField();
+    /* Checkout me email field nahi chahiye. Sirf tab inject karo jab page
+       window.AVN_GCR_SHOW_EMAIL = true set kare (opt-in). */
+    if (window.AVN_GCR_SHOW_EMAIL === true) {
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", installEmailField);
+      } else {
+        installEmailField();
+      }
     }
   }
 

@@ -19,15 +19,27 @@
 
   <meta name="description" content="Order Confirmed - Avnideep Ayurveda">
 
+  <meta property="og:type" content="website">
+
+  <meta property="og:site_name" content="Avnideep Ayurveda">
+
   <meta property="og:title" content="Order Confirmed - Avnideep Ayurveda">
 
   <meta property="og:description" content="Thank you for your order!">
 
   <meta property="og:locale" content="hi_IN">
 
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://avnideepayurveda.in/assets/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Avnideep Ayurveda">
+
+  <meta name="twitter:card" content="summary_large_image">
 
   <meta name="twitter:title" content="Order Confirmed - Avnideep Ayurveda">
+
+  <meta name="twitter:image" content="https://avnideepayurveda.in/assets/og-image.jpg">
 
   <link rel="canonical" href="https://avnideepayurveda.in/thank-you">
 
@@ -191,7 +203,7 @@
 
   </style>
 
-<script src="/assets/gcr-optin.js?v=1" defer></script>
+<script src="/assets/gcr-optin.js?v=2" defer></script>
 
 </head>
 
@@ -460,7 +472,9 @@
 
       } catch(e){}
 
-      if (!orderId) orderId = razorpayOrderId || razorpayPaymentId;
+      // A Razorpay id is NOT an order id: without the internal order id we cannot
+      // verify the sale, so we never substitute one for the other.
+      if (!orderId) verificationFailed = true;
 
       if (!method || method === 'cod') method = 'prepaid';
 
@@ -501,7 +515,24 @@
 
     // Skip if already fired by index.html
 
-    var shouldTrackPurchase = (isRazorpaySuccess || isConfirmedCod) && !alreadyFired && !isDuplicate;
+    var shouldTrackPurchase = false;
+
+    // Purchase is never decided from URL parameters. A crafted link such as
+    // /thank-you?razorpay_payment_id=pay_x or /thank-you?method=cod&order_id=x
+    // must not be able to create a Purchase in Meta, so the decision waits for
+    // the server (`purchaseEligible`) to confirm the order further below.
+    function purchaseEligible() {
+      if (!orderId) return false;                 // internal order id required
+      if (alreadyFired || isDuplicate) return false;
+      if (!verifiedOrder) return false;           // server must confirm it exists
+      var oStatus = String(verifiedOrder.status || '').toLowerCase();
+      if (['cancelled', 'canceled', 'refunded', 'failed'].indexOf(oStatus) >= 0) return false;
+      var pMethod = String(verifiedOrder.paymentMethod || method || '').toLowerCase();
+      if (pMethod === 'cod') return true;         // confirmed COD order
+      var pStatus = String(verifiedOrder.paymentStatus || '').toLowerCase();
+      // prepaid / advance: only after the server recorded a verified payment
+      return pStatus === 'paid' || pStatus === 'partially_paid';
+    }
 
 
 
@@ -523,7 +554,11 @@
 
 
 
-      var eventId = orderId || razorpayPaymentId || genEventId('purch_thanks');
+      var eventId = orderId; // internal order id ONLY -> pairs with the server Purchase
+      var vProduct = verifiedOrder || {};
+      var contentName = vProduct.product || 'Avnideep 6Pro Vitality Shilajit Capsules';
+      var contentIds = (vProduct.contentIds && vProduct.contentIds.length) ? vProduct.contentIds : [contentName];
+      var numItems = vProduct.numItems;
 
       // Route through the shared tracker so the Pixel and CAPI share ONE
       // event_id (purchase dedup) and eventID is passed in fbq's 4th arg.
@@ -531,8 +566,8 @@
         value: amount,
         currency: 'INR',
         content_type: 'product',
-        content_name: 'Avnideep 6Pro Shilajit Capsules',
-        content_ids: ['AVN-6PRO-001'],
+        content_name: contentName,
+        content_ids: contentIds,
         order_id: orderId
       };
 
@@ -540,8 +575,8 @@
         window.AVN_META.trackPurchase(orderId, amount, {
           eventID: eventId,
           content_type: 'product',
-          content_name: 'Avnideep 6Pro Shilajit Capsules',
-          content_ids: ['AVN-6PRO-001'],
+          content_name: contentName,
+          content_ids: contentIds,
           // COD needs the browser CAPI relay; prepaid is sent by /api/order.
           capi: isConfirmedCod
         });
@@ -576,15 +611,8 @@
 
 
 
-    if (shouldTrackPurchase) {
-
-      trackFacebookPurchase();
-
-      window.addEventListener('load', trackFacebookPurchase);
-
-      setTimeout(trackFacebookPurchase, 1200);
-
-    }
+    // Purchase is fired from confirmAndShow(), AFTER the server verifies the order.
+    // Nothing fires on page load here - that was the fake-purchase vector.
 
 
 
@@ -796,7 +824,13 @@
             }).catch(function(){});
         }
       }).catch(function(){ if (isRazorpaySuccess) verificationFailed = true; })
-        .then(function(){ setTimeout(showPage, 200); });
+        .then(function(){
+          // The server has now answered: only a confirmed order may be reported
+          // as a Purchase. This is the single place the page fires it.
+          shouldTrackPurchase = purchaseEligible();
+          if (shouldTrackPurchase) trackFacebookPurchase();
+          setTimeout(showPage, 200);
+        });
     }
 
     confirmAndShow();
