@@ -401,7 +401,7 @@ function trackFbEvent(eventName, params, eventId, userExtra) {
 
       amount: m==='prepaid'?apPack().pre:(m==='advance'?(apPack().adv||apPack().cod):apPack().cod),
 
-      product: cartPriced() ? cartLabel() : 'Avnideep Pain Relief Oil 60ml' + apPackN(),
+      product: cartPriced() ? cartLabel() : 'Avnideep Warming Massage Oil 60ml' + apPackN(),
     items: cartPriced() ? cartItems() : [{family:'oil',pack:directPack(),qty:directQty()}],
 
       status: status,
@@ -1117,7 +1117,7 @@ function trackFbEvent(eventName, params, eventId, userExtra) {
         key: rzpOrder.key_id || config.key_id,
         amount: rzpOrder.amount, currency: rzpOrder.currency || 'INR',
         name: 'Avnideep Ayurveda',
-        description: (payload.product || 'Avnideep Pain Relief Oil 60ml'),
+        description: (payload.product || 'Avnideep Warming Massage Oil 60ml'),
         order_id: rzpOrder.id,
         prefill: { name: payload.name, contact: payload.phone },
         theme: { color: '#7A0C0C' },
