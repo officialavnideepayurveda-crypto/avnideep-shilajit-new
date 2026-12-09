@@ -453,32 +453,5 @@ describe('no pack-of-1 hard-coding left in the checkout code', () => {
   });
 });
 
-describe('payment.html paints the real order, not a fixed pack of 1', () => {
-  const html = read('payment.html');
-
-  it('amount/product/ref come from the URL', () => {
-    expect(html).toContain("params.get('amount')");
-    expect(html).toContain('.amount-value, .mobile-amount-value');
-    expect(html).toContain('.product-name, .mobile-product');
-    expect(html).toContain('Ref: #');
-  });
-
-  it('renders amount and pack name on load', () => {
-    const dom = new JSDOM(html, {
-      url: 'https://avnideepayurveda.in/payment.html?amount=2699&order_id=AVN-123&name=6Pro%20Shilajit%20Capsules%20(Pack%20of%203)',
-      runScripts: 'dangerously',
-      pretendToBeVisual: true,
-      beforeParse(w) {
-        w.fetch = () => Promise.reject(new Error('offline (test)'));
-        w.fbq = function () {};
-        w.gtag = function () {};
-        w.dataLayer = [];
-      },
-    });
-    const w = dom.window;
-    expect(w.document.querySelector('.amount-value').textContent).toBe('₹2,699');
-    expect(w.document.querySelector('.mobile-amount-value').textContent).toBe('₹2,699');
-    expect(w.document.querySelector('.product-name').textContent).toContain('Pack of 3');
-    expect(w.document.querySelector('.merchant-id').textContent).toContain('AVN-123');
-  });
-});
+// payment.html legacy page removed (301 redirect in _redirects, checkout now
+// runs Razorpay inline on PDPs); its tests retired with the page.
