@@ -54,6 +54,6 @@
 # Legacy UPI page: the checkout now runs Razorpay inline on the PDPs.
 # Kept as a redirect so an old link cannot fire a second InitiateCheckout
 # (and a second PageView) into the production dataset.
-/payment.html  /  301!
-/payment  /  301!
-/payment/*  /  301!
+/payment.html  /  301
+/payment  /  301
+/payment/*  /  301
