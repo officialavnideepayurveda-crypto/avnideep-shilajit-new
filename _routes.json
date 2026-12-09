@@ -4,6 +4,7 @@
   "exclude": [
     "/assets/images/*",
     "/assets/logos/*",
+    "/assets/abandon-cart.js",
     "/assets/auth.js",
     "/assets/cart.js",
     "/assets/favicon-16.png",
