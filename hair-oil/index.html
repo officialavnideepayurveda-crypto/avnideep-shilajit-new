@@ -1600,6 +1600,28 @@ function initForm(){
     });
   }
 
+  // Split address inputs (house / street / landmark) -> one hidden #cAddress
+  // string. The order payload (app bundle) and validation still read #cAddress.
+  var houseEl = $('#cHouse'), streetEl = $('#cStreet'), landmarkEl = $('#cLandmark');
+  function syncAddress(){
+    var hidden = $('#cAddress');
+    if(!hidden) return '';
+    var parts = [];
+    [houseEl, streetEl, landmarkEl].forEach(function(el){
+      var v = el && el.value ? el.value.trim() : '';
+      if(v) parts.push(v);
+    });
+    hidden.value = parts.join(', ');
+    return hidden.value;
+  }
+  [houseEl, streetEl, landmarkEl].forEach(function(el){
+    if(!el) return;
+    el.addEventListener('input', syncAddress);
+    el.addEventListener('change', syncAddress);
+  });
+  syncAddress();
+  window.__avnSyncAddress = syncAddress;
+
   // Phone complete (10 digits) -> advance to Address step (never jumps to submit)
   if(phone){
     phone.addEventListener('input', function(){
@@ -1626,13 +1648,16 @@ function initForm(){
   var curStep = 1;
   function stepError(n){
     var nm = $('#cName'), ph = $('#tcPhoneInput');
-    var ad = $('#cAddress'), pin = $('#cPincode'), city = $('#cCity');
+    var pin = $('#cPincode'), city = $('#cCity');
     if(n === 1){
       if(!nm || nm.value.trim().length < 2){ if(nm) nm.focus(); return 'Please enter your full name.'; }
       if(!ph || !/^[6-9]\d{9}$/.test(ph.value)){ if(ph) ph.focus(); return 'Please enter a valid 10-digit mobile number.'; }
     }
     if(n === 2){
-      if(!ad || ad.value.trim().length < 5){ if(ad) ad.focus(); return 'Please enter your full address.'; }
+      var combined = syncAddress();
+      if(!houseEl || houseEl.value.trim().length < 2){ if(houseEl) houseEl.focus(); return 'Please enter your house / flat / building.'; }
+      if(!streetEl || streetEl.value.trim().length < 3){ if(streetEl) streetEl.focus(); return 'Please enter your street / area and town.'; }
+      if(!combined || combined.length < 5){ if(streetEl) streetEl.focus(); return 'Please enter your full address.'; }
       if(!pin || pin.value.length !== 6){ if(pin) pin.focus(); return 'Please enter a valid 6-digit PIN code.'; }
       var cv = city ? city.value.trim() : '';
       // City/State are optional — only block if the field still holds a loading/error placeholder
@@ -1654,6 +1679,11 @@ function initForm(){
     $$('#oStepBar .step, #oStepBar .step-bar-ln').forEach(function(el){
       var s = parseInt(el.getAttribute('data-ostep') || el.getAttribute('data-oln') || '0', 10);
       el.classList.toggle('active', s <= n);
+      if(el.classList.contains('step')){
+        el.classList.toggle('done', s < n);
+        var num = el.querySelector('.step-num');
+        if(num) num.textContent = s < n ? '\u2713' : String(s);
+      }
     });
     if(n === 3){
       var sb = $('#oBtn');
@@ -2139,8 +2169,17 @@ function initSocialProof(){
   <div class="order-popup" id="orderPopup" onclick="event.stopPropagation()">
     <button class="popup-close" onclick="closeOrderPopup(event)" aria-label="Close popup">&times;</button>
     <div class="popup-header">
-      <h3 id="place-your-order-now">Place your order now</h3>
-      <p>Fill in your details below and order in 30 seconds</p>
+      <div class="oh-top">
+        <span class="oh-brand"><img src="/assets/logo-240.webp" alt="Avnideep Ayurveda" width="70" height="43" decoding="async"><span class="oh-brand-x"><b>Avnideep Ayurveda</b><small>AYUSH-GMP Certified</small></span></span>
+        <span class="oh-trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.6v5.9c0 4.5 3.2 8.6 7.5 10 4.3-1.4 7.5-5.5 7.5-10V5.6L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.7 12.1 2.3 2.3 4.4-4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><em>Razorpay<b>Trusted Business</b></em></span>
+      </div>
+      <h3 id="place-your-order-now">Secure Checkout</h3>
+      <p>Verified order &middot; dispatched within 24 hours</p>
+    </div>
+    <div class="oh-prod">
+      <img src="gallery/g1.webp" alt="Avnideep Hair Oil 100ml" width="42" height="42" loading="lazy" decoding="async">
+      <div class="oh-prod-x"><b>Avnideep Hair Oil (100ml)</b><small id="ohPack">Pack of 1 &middot; Qty 1</small></div>
+      <div class="oh-price"><b id="ohPrice">&#8377;399</b><s id="ohMrp">&#8377;499</s></div>
     </div>
     <div class="checkout bare">
       <div class="step-bar" id="oStepBar">
@@ -2185,10 +2224,18 @@ function initSocialProof(){
   </div>
   <div class="form-step" data-step="2">
         <div class="form-field">
-          <label for="cAddress">Full address *</label>
-          <textarea id="cAddress" name="address" placeholder="Street/Area, Town/Village, Landmark" rows="2" minlength="5" required></textarea>
-          <span class="field-check" data-for="cAddress">✓</span>
+          <label for="cHouse">House / Flat / Building</label>
+          <input id="cHouse" name="house" type="text" placeholder="e.g. 12, Shanti Apartments" autocomplete="address-line1" required>
         </div>
+        <div class="form-field">
+          <label for="cStreet">Street / Area, Town</label>
+          <input id="cStreet" name="street" type="text" placeholder="e.g. MG Road, Andheri West" autocomplete="address-line2" required>
+        </div>
+        <div class="form-field">
+          <label for="cLandmark">Landmark <span class="opt">(optional)</span></label>
+          <input id="cLandmark" name="landmark" type="text" placeholder="e.g. near Ganesh temple">
+        </div>
+        <input id="cAddress" name="address" type="hidden" value="">
         <div class="row2">
           <div class="form-field">
             <label for="cPincode">PIN code *</label>
@@ -2211,6 +2258,7 @@ function initSocialProof(){
         </div>
   </div>
   <div class="form-step" data-step="3">
+<div class="rzp-strip"><img src="/pain-oil/img/razorpay-logo.svg" alt="Razorpay" width="80" height="17"><span>100% secure payment &middot; UPI &middot; Cards &middot; Netbanking</span></div>
 <div class="pay-label">Choose payment method</div>
                 <div class="pay-grid" role="radiogroup" aria-label="Payment method">
           <label class="pay-card" data-pay-card="cod">
@@ -2263,15 +2311,67 @@ function initSocialProof(){
         <div class="form-err" id="fErr" role="alert"></div>
       </form>
       <div class="trust-foot">
-        <div class="trust-strip compact">
-          <div class="trust-item compact"><span class="ico">✓</span> 256-bit SSL</div>
-          <div class="trust-item compact"><span class="ico">✓</span> Privacy protected</div>
-          <div class="trust-item compact"><span class="ico">✓</span> Verified orders</div>
+        <div class="oh-badges">
+          <span class="oh-badge oh-badge-rzp"><img src="/pain-oil/img/razorpay-logo.svg" alt="Razorpay" width="62" height="14" loading="lazy" decoding="async"></span>
+          <span class="oh-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 4.2 3.2 13.2h3.9L10.5 4.2H6.6Z" fill="#097939"/><path d="M12.4 4.2 9 13.2h3.9L16.3 4.2h-3.9Z" fill="#E97625"/></svg><b>UPI</b></span>
+          <span class="oh-badge"><svg viewBox="0 0 26 16" aria-hidden="true"><circle cx="10" cy="8" r="6.1" fill="#EB001B" fill-opacity=".85"/><circle cx="16" cy="8" r="6.1" fill="#F79E1B" fill-opacity=".85"/></svg><b>Cards</b></span>
+          <span class="oh-badge oh-badge-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.2" width="14.8" height="9.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg><b>100% Secure</b></span>
         </div>
+        <div class="oh-verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 4.8 5.5v5.7c0 4.3 3 8.2 7.2 9.6 4.2-1.4 7.2-5.3 7.2-9.6V5.5L12 2.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.9 11.9 2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>100% authentic Ayurveda &middot; verified orders</div>
       </div>
     </div>
   </div>
 </div>
+
+<script>
+/* Checkout header: mirror the live price and selected pack into the product strip */
+(function(){
+  function rupees(n){ return '\u20B9' + Number(n || 0).toLocaleString('en-IN'); }
+  function digits(t){ return Number(String(t || '').replace(/[^0-9]/g, '')) || 0; }
+  function paint(){
+    try{
+      var price = document.getElementById('ohPrice');
+      var mrp = document.getElementById('ohMrp');
+      var packEl = document.getElementById('ohPack');
+      var amt = document.getElementById('sAmt');
+      if(price && amt){
+        var t = (amt.textContent || '').trim();
+        if(t && t !== '\u2014') price.textContent = t;
+      }
+      if(mrp){
+        var m = 0;
+        try{ if(window.coPack){ var p = window.coPack(); if(p && p.mrp) m = Number(p.mrp); } }catch(e){}
+        var shown = digits(price ? price.textContent : '');
+        if(m > 0 && shown > 0 && m > shown){ mrp.textContent = rupees(m); mrp.hidden = false; }
+        else { mrp.hidden = true; }
+      }
+      if(packEl){
+        var i = 0;
+        try{ if(window.coPackIdx) i = Number(window.coPackIdx()) || 0; }catch(e){ i = 0; }
+        var q = i + 1;
+        packEl.textContent = 'Pack of ' + q + ' \u00B7 Qty ' + q;
+      }
+    }catch(e){}
+  }
+  function boot(){
+    paint();
+    var amt = document.getElementById('sAmt');
+    if(amt && window.MutationObserver){
+      new MutationObserver(paint).observe(amt, { childList: true, characterData: true, subtree: true });
+    }
+    var overlay = document.getElementById('orderPopupOverlay');
+    if(overlay && window.MutationObserver){
+      new MutationObserver(paint).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+    }
+    document.addEventListener('change', function(e){
+      if(e.target && e.target.name === 'paymentMethod') setTimeout(paint, 60);
+    });
+    document.addEventListener('avn:payconfig', function(){ setTimeout(paint, 60); });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
 
 <style>
 .form-step{display:none}.form-step.active{display:block;animation:fade-slide .25s ease}
@@ -2444,6 +2544,224 @@ footer.site-foot .wrap{padding:0 16px;font-size:13.5px}
 @media(max-width:980px){.site-foot .foot-cols{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.site-foot .foot-cols{grid-template-columns:1fr;gap:22px}.site-foot .foot-cta{padding:20px 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== CHECKOUT POPUP — Razorpay / Shiprocket style ===== */
+#orderPopup{padding:0 !important;background:#fff !important;border:1px solid #E6EAF2 !important;border-radius:18px !important;box-shadow:0 24px 60px rgba(12,36,84,.28) !important;max-width:478px !important;max-height:92vh !important;overflow-y:auto !important}
+#orderPopup .popup-header{background:linear-gradient(135deg,#072654 0%,#12408f 100%) !important;padding:18px 54px 16px 20px !important;margin:0 !important;text-align:left !important;border-radius:18px 18px 0 0 !important}
+#orderPopup .popup-header h3{color:#fff !important;font:700 17px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif !important;margin:0 !important}
+#orderPopup .popup-header p{color:rgba(255,255,255,.78) !important;font-size:12.5px !important;margin:3px 0 0 !important}
+#orderPopup .popup-close{top:14px !important;right:14px !important;width:30px !important;height:30px !important;background:rgba(255,255,255,.16) !important;border:0 !important;color:#fff !important;font-size:18px !important}
+#orderPopup .popup-close:hover{background:rgba(255,255,255,.3) !important;border:0 !important;transform:none !important}
+#orderPopup .checkout{padding:16px 20px 20px !important;background:#fff !important}
+/* step indicator */
+#orderPopup .step-bar{gap:0 !important;margin:0 0 16px !important;text-transform:none !important;letter-spacing:0 !important;justify-content:flex-start !important;font-size:12px !important}
+#orderPopup .step{flex:0 0 auto !important;gap:6px !important;opacity:1 !important;color:#97A1B2 !important;font-weight:600 !important}
+#orderPopup .step .step-num{width:22px !important;height:22px !important;margin:0 !important;border-radius:50% !important;background:#EEF2F7 !important;color:#97A1B2 !important;font-size:11px !important;font-weight:700 !important;box-shadow:none !important}
+#orderPopup .step.active{color:#0B2340 !important}
+#orderPopup .step.active .step-num{background:#0B2340 !important;color:#fff !important}
+#orderPopup .step .step-lbl{font-size:11.5px !important;font-weight:600 !important;letter-spacing:0 !important}
+#orderPopup .step-bar-ln{flex:1 !important;height:2px !important;background:#E9EDF3 !important;border-radius:2px !important;margin:0 8px !important}
+#orderPopup .step-bar-ln.active{background:#3395FF !important}
+/* fields */
+#orderPopup .form-field{margin-bottom:12px !important}
+#orderPopup .form-field label{font-size:12px !important;font-weight:600 !important;color:#3C4757 !important;margin-bottom:6px !important;letter-spacing:0 !important}
+#orderPopup .form-field input,#orderPopup .form-field textarea{background:#fff !important;border:1.5px solid #DCE3ED !important;border-radius:10px !important;padding:11px 12px !important;font-size:15px !important;color:#0F172A !important;min-height:0 !important;box-shadow:none !important}
+#orderPopup .form-field textarea{min-height:62px !important}
+#orderPopup .form-field input:focus,#orderPopup .form-field textarea:focus{border-color:#3395FF !important;box-shadow:0 0 0 3px rgba(51,149,255,.16) !important;background:#fff !important;outline:none !important}
+#orderPopup .form-field input::placeholder,#orderPopup .form-field textarea::placeholder{color:#A6AFBC !important}
+#orderPopup .phone-prefix{color:#465366 !important;font-weight:600 !important;font-size:15px !important}
+#orderPopup .field-check{top:31px !important;background:#0E9F6E !important}
+/* nav buttons */
+#orderPopup .nav-btn{background:#fff !important;border:1.5px solid #DCE3ED !important;color:#0F172A !important;border-radius:10px !important;font-weight:700 !important;font-size:14.5px !important;padding:12px 16px !important;box-shadow:none !important}
+#orderPopup .nav-next{background:#0B2340 !important;border-color:#0B2340 !important;color:#fff !important}
+#orderPopup .nav-next:hover{filter:brightness(1.12) !important}
+#orderPopup .nav-back:hover{background:#F5F7FA !important}
+/* razorpay strip + payment cards */
+#orderPopup .rzp-strip{display:flex !important;align-items:center !important;gap:8px !important;background:#F5F8FF !important;border:1px solid #E1EAFB !important;border-radius:10px !important;padding:9px 11px !important;margin:0 0 12px !important}
+#orderPopup .rzp-strip img{height:18px !important;width:auto !important;display:block !important;max-width:none !important}
+#orderPopup .s-total{background:transparent !important;background-image:none !important;box-shadow:none !important;border-radius:0 !important;outline:0 !important;border-width:0 !important;border-top:1px dashed #DFE5EE !important}
+#orderPopup .s-total,#orderPopup .s-total span{color:#0B2340 !important;font-weight:800 !important}
+#orderPopup .s-savings{border:0 !important;background:none !important;box-shadow:none !important;padding:2px 0 0 !important;text-align:left !important}
+#orderPopup .cta-order{border:0 !important;outline:0 !important;border-radius:12px !important}
+#orderPopup .rzp-strip span{font-size:11.5px !important;color:#5A6A80 !important;font-weight:500 !important;line-height:1.2 !important}
+#orderPopup .pay-label{display:block !important;font-size:12.5px !important;font-weight:700 !important;color:#3C4757 !important;margin:0 0 8px !important;letter-spacing:0 !important;text-transform:none !important}
+#orderPopup .pay-label::before,#orderPopup .pay-label::after{display:none !important}
+#orderPopup .pay-card:has(input:checked){border-color:#3395FF !important;background:#F5FAFF !important;box-shadow:0 0 0 3px rgba(51,149,255,.14) !important}
+#orderPopup .pay-card:has(input:checked) .pay-radio{border-color:#3395FF !important}
+#orderPopup .pay-card:has(input:checked) .pay-radio::after{content:"" !important;position:absolute !important;inset:3px !important;border-radius:50% !important;background:#3395FF !important}
+#orderPopup .pay-grid{gap:8px !important;margin:0 0 14px !important}
+#orderPopup .pay-card{padding:12px 13px !important;border:1.5px solid #DCE3ED !important;border-radius:12px !important;background:#fff !important;box-shadow:none !important}
+#orderPopup .pay-card.selected{border-color:#3395FF !important;background:#F5FAFF !important;box-shadow:0 0 0 3px rgba(51,149,255,.14) !important}
+#orderPopup .pay-title{font-size:14px !important;font-weight:700 !important;color:#0F172A !important}
+#orderPopup .pay-badge{background:#EAF2FF !important;color:#0B63CE !important;font-weight:700 !important;font-size:9.5px !important;padding:2px 6px !important;border-radius:6px !important}
+#orderPopup .pay-sub{font-size:11.5px !important;color:#6B7686 !important;line-height:1.4 !important}
+#orderPopup .pay-amt{font-size:15px !important;font-weight:800 !important;color:#0B2340 !important}
+#orderPopup .pay-radio{width:18px !important;height:18px !important;border-radius:50% !important;border:2px solid #C9D4E2 !important;flex:0 0 auto !important;position:relative !important;display:inline-block !important}
+#orderPopup .pay-card.selected .pay-radio{border-color:#3395FF !important}
+#orderPopup .pay-card.selected .pay-radio::after{content:"" !important;position:absolute !important;inset:3px !important;border-radius:50% !important;background:#3395FF !important}
+#orderPopup .pay-save{color:#0E9F6E !important;font-size:11px !important;font-weight:700 !important;font-style:normal !important}
+/* summary */
+#orderPopup .summary{background:#FAFBFD !important;border:1px solid #E9EDF3 !important;border-radius:12px !important;padding:12px 13px !important;margin:12px 0 14px !important}
+#orderPopup .s-row{font-size:12.5px !important;color:#5A6472 !important;padding:4px 0 !important}
+#orderPopup .s-row b{color:#0F172A !important;font-weight:700 !important}
+#orderPopup .s-row .green{color:#0E9F6E !important}
+#orderPopup .s-total{border-top:1px dashed #DFE5EE !important;margin-top:6px !important;padding-top:8px !important;font-size:13.5px !important;color:#0B2340 !important;font-weight:800 !important}
+#orderPopup .s-total b{color:#0B2340 !important;font-size:16px !important}
+#orderPopup .s-savings{border-top:0 !important;padding-top:2px !important;margin-top:2px !important;color:#0E9F6E !important;font-size:11.5px !important}
+#orderPopup .s-savings strong{color:#0E9F6E !important;font-size:12.5px !important}
+/* cta */
+#orderPopup .cta-order{background:linear-gradient(135deg,#1F82F5,#0B5FD0) !important;border-radius:12px !important;padding:14px 16px !important;box-shadow:0 10px 24px rgba(11,95,208,.30) !important;color:#fff !important;letter-spacing:0 !important}
+#orderPopup .cta-order::after{display:none !important}
+#orderPopup .cta-order span{font-size:15.5px !important;font-weight:800 !important}
+#orderPopup .cta-order small{font-size:10.5px !important;opacity:.9 !important}
+/* trust foot */
+#orderPopup .trust-foot{margin-top:12px !important}
+#orderPopup .trust-strip.compact{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;gap:8px !important;grid-template-columns:repeat(3,1fr) !important}
+#orderPopup .trust-item.compact{background:#F7F9FC !important;border:1px solid #E9EDF3 !important;border-radius:9px !important;color:#5A6472 !important;font-size:10px !important;font-weight:600 !important;letter-spacing:0 !important;padding:7px 4px !important;box-shadow:none !important;text-transform:none !important}
+#orderPopup .trust-item.compact .ico{color:#0E9F6E !important;font-size:11px !important;width:auto !important;height:auto !important;line-height:1 !important;display:inline !important;margin:0 2px 0 0 !important}
+#orderPopup .form-err{margin:8px 0 0 !important}
+#orderPopup .checkout.bare{background:#fff !important;border:0 !important;box-shadow:none !important;border-radius:0 !important}
+#orderPopup .checkout.bare .step-bar{background:transparent !important;border:0 !important;border-radius:0 !important;padding:0 !important;box-shadow:none !important;margin:0 0 16px !important}
+#orderPopup .popup-header::after{background:linear-gradient(90deg,transparent,#3395FF 20%,#8CC0FF 50%,#3395FF 80%,transparent) !important}
+#orderPopup .popup-header::before{background:radial-gradient(120% 130% at 85% -20%,rgba(51,149,255,.35),rgba(51,149,255,0) 55%) !important}
+@media(max-width:480px){
+  #orderPopup{padding:0 !important;border-radius:16px !important;max-height:90vh !important}
+  #orderPopup .checkout{padding:14px 16px 16px !important}
+  #orderPopup .popup-header{padding:15px 48px 13px 16px !important;border-radius:16px 16px 0 0 !important}
+  #orderPopup .popup-header h3{font-size:16px !important}
+  #orderPopup .rzp-strip span{font-size:11px !important}
+  #orderPopup .step .step-lbl{font-size:10.5px !important}
+  #orderPopup .pay-card{padding:11px 12px !important}
+}
+
+/* ===== CHECKOUT MODAL v2 — Razorpay-grade trust UI ===== */
+#orderPopup{background:#fff !important;border:0 !important;border-radius:20px !important;max-width:468px !important;max-height:94vh !important;padding:0 !important;box-shadow:0 28px 70px rgba(8,38,28,.38),0 0 0 1px rgba(8,38,28,.06) !important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif !important}
+/* header: brand + razporpay trust */
+#orderPopup .popup-header{background:linear-gradient(150deg,#1B4332 0%,#143A2B 56%,#0E2C22 100%) !important;padding:13px 46px 13px 15px !important;margin:0 !important;text-align:left !important;border-radius:20px 20px 0 0 !important;position:relative !important;overflow:hidden !important}
+#orderPopup .popup-header::before{content:"" !important;position:absolute !important;top:-80px !important;right:-50px !important;left:auto !important;bottom:auto !important;width:210px !important;height:210px !important;border-radius:50% !important;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 70%) !important;pointer-events:none !important}
+#orderPopup .popup-header::after{display:none !important}
+#orderPopup .oh-top{display:flex !important;align-items:center !important;gap:8px !important;margin:0 0 9px !important;position:relative !important;z-index:1 !important;flex-wrap:nowrap !important}
+#orderPopup .oh-brand{display:inline-flex !important;align-items:center !important;gap:6px !important;background:#fff !important;border-radius:8px !important;padding:3px 7px !important;box-shadow:0 2px 8px rgba(0,0,0,.16) !important;flex:0 0 auto !important;min-width:0 !important}
+#orderPopup .oh-brand img{width:50px !important;height:auto !important;display:block !important;max-width:none !important}
+#orderPopup .oh-brand-x{display:block !important;line-height:1.15 !important;border-left:1px solid #DCE6DF !important;padding-left:6px !important;min-width:0 !important}
+#orderPopup .oh-brand-x b{display:block !important;font-size:9px !important;font-weight:800 !important;color:#12362A !important;white-space:nowrap !important;letter-spacing:0 !important}
+#orderPopup .oh-brand-x small{display:block !important;font-size:7.5px !important;font-weight:700 !important;color:#0F8A5F !important;letter-spacing:.02em !important;margin-top:1px !important;white-space:nowrap !important}
+#orderPopup .oh-trust{display:inline-flex !important;align-items:center !important;gap:5px !important;background:rgba(255,255,255,.13) !important;border:1px solid rgba(255,255,255,.24) !important;border-radius:999px !important;padding:4px 8px !important;color:#CFE9DA !important;flex:0 0 auto !important;margin-left:auto !important}
+#orderPopup .oh-trust svg{width:13px !important;height:13px !important;flex:0 0 auto !important;color:#7FE3AE !important}
+#orderPopup .oh-trust em{font-style:normal !important;font-size:8px !important;font-weight:600 !important;line-height:1.15 !important;display:block !important;color:#CFE9DA !important;letter-spacing:.01em !important}
+#orderPopup .oh-trust em b{display:block !important;font-size:9.5px !important;font-weight:800 !important;color:#fff !important;margin-top:1px !important;letter-spacing:0 !important}
+#orderPopup .popup-header h3{color:#fff !important;font:800 16px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif !important;margin:0 !important;letter-spacing:-.01em !important}
+#orderPopup .popup-header p{color:rgba(255,255,255,.7) !important;font-size:10.5px !important;font-weight:500 !important;margin:2px 0 0 !important}
+#orderPopup .popup-close{top:10px !important;right:10px !important;width:26px !important;height:26px !important;border-radius:50% !important;background:rgba(255,255,255,.14) !important;border:1px solid rgba(255,255,255,.2) !important;color:#fff !important;font-size:15px !important;line-height:1 !important;box-shadow:none !important}
+#orderPopup .popup-close:hover{background:rgba(255,255,255,.3) !important;transform:none !important;border-color:rgba(255,255,255,.35) !important}
+/* product summary strip */
+#orderPopup .oh-prod{display:flex !important;align-items:center !important;gap:9px !important;background:#fff !important;border-bottom:1px solid #EAEFF3 !important;padding:9px 15px !important;margin:0 !important}
+#orderPopup .oh-prod>img{width:40px !important;height:40px !important;object-fit:contain !important;border-radius:9px !important;border:1px solid #E7EDF2 !important;background:#FBFAF7 !important;flex:0 0 auto !important;max-width:none !important}
+#orderPopup .oh-prod-x{min-width:0 !important;flex:1 1 auto !important;line-height:1.25 !important}
+#orderPopup .oh-prod-x b{display:block !important;font-size:12px !important;font-weight:700 !important;color:#0F172A !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+#orderPopup .oh-prod-x small{display:block !important;font-size:9.5px !important;font-weight:600 !important;color:#64748B !important;margin-top:2px !important}
+#orderPopup .oh-price{text-align:right !important;flex:0 0 auto !important;line-height:1.15 !important}
+#orderPopup .oh-price b{display:block !important;font-size:15px !important;font-weight:800 !important;color:#12362A !important;letter-spacing:-.01em !important}
+#orderPopup .oh-price s{display:block !important;font-size:10px !important;font-weight:600 !important;color:#94A3B8 !important}
+#orderPopup .oh-price s[hidden]{display:none !important}
+/* body */
+#orderPopup .checkout{padding:13px 15px 15px !important;background:#fff !important}
+/* stepper */
+#orderPopup .step-bar{gap:0 !important;margin:0 0 13px !important;text-transform:none !important;letter-spacing:0 !important;justify-content:flex-start !important;font-size:12px !important;background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important}
+#orderPopup .step{flex:0 0 auto !important;gap:6px !important;opacity:1 !important;color:#94A3B8 !important;font-weight:700 !important}
+#orderPopup .step::after{display:none !important;content:none !important}
+#orderPopup .step .step-num{width:20px !important;height:20px !important;margin:0 !important;border-radius:50% !important;background:#EEF2F6 !important;color:#8C99A8 !important;font-size:10.5px !important;font-weight:800 !important;box-shadow:none !important;display:grid !important;place-items:center !important;line-height:1 !important}
+#orderPopup .step .step-lbl{font-size:10.5px !important;font-weight:700 !important;letter-spacing:0 !important;color:inherit !important}
+#orderPopup .step.active{color:#12362A !important}
+#orderPopup .step.active .step-num{background:#1B4332 !important;color:#fff !important}
+#orderPopup .step.done{color:#1B4332 !important}
+#orderPopup .step.done .step-num{background:#D7F0E1 !important;color:#047857 !important;font-size:10px !important}
+#orderPopup .step-bar-ln{flex:1 !important;height:2px !important;background:#EDF1F5 !important;border-radius:2px !important;margin:0 7px !important}
+#orderPopup .step-bar-ln.active{background:#B7E4CC !important}
+/* inputs */
+#orderPopup .form-field{margin:0 0 10px !important}
+#orderPopup .form-field label{display:block !important;font-size:11px !important;font-weight:700 !important;color:#425063 !important;margin:0 0 5px !important;letter-spacing:.01em !important;text-transform:none !important;line-height:1.3 !important}
+#orderPopup .form-field label .opt{font-weight:600 !important;color:#9AA6B4 !important;font-size:10px !important}
+#orderPopup .form-field input,#orderPopup .form-field textarea{width:100% !important;background:#F8FAFC !important;border:1.5px solid #E2E8F0 !important;border-radius:10px !important;padding:10px 12px !important;font-size:14px !important;font-weight:600 !important;color:#0F172A !important;min-height:42px !important;box-shadow:none !important;transition:border-color .15s,background .15s,box-shadow .15s !important;font-family:inherit !important}
+#orderPopup .form-field textarea{min-height:58px !important;resize:vertical !important}
+#orderPopup .form-field input:focus,#orderPopup .form-field textarea:focus{background:#fff !important;border-color:#1B4332 !important;box-shadow:0 0 0 3px rgba(27,67,50,.12) !important;outline:none !important;color:#0F172A !important}
+#orderPopup .form-field input::placeholder,#orderPopup .form-field textarea::placeholder{color:#AAB5C2 !important;font-weight:500 !important}
+#orderPopup .form-field.valid input,#orderPopup .form-field.valid textarea{border-color:#BFE7D2 !important;background:#FBFFFD !important}
+#orderPopup .phone-input-wrap{display:flex !important;align-items:center !important;background:#F8FAFC !important;border:1.5px solid #E2E8F0 !important;border-radius:10px !important;padding:0 0 0 12px !important;min-height:42px !important;transition:border-color .15s,box-shadow .15s,background .15s !important}
+#orderPopup .phone-input-wrap:focus-within{background:#fff !important;border-color:#1B4332 !important;box-shadow:0 0 0 3px rgba(27,67,50,.12) !important}
+#orderPopup .form-field .phone-input-wrap input{border:0 !important;background:transparent !important;box-shadow:none !important;padding:10px 12px 10px 6px !important;min-height:40px !important;border-radius:0 !important}
+#orderPopup .form-field .phone-input-wrap input:focus{box-shadow:none !important;background:transparent !important;border:0 !important}
+#orderPopup .phone-prefix{color:#4A5768 !important;font-weight:700 !important;font-size:13.5px !important}
+#orderPopup .field-check{top:29px !important;right:10px !important;width:18px !important;height:18px !important;background:#0F8A5F !important;font-size:10px !important}
+#orderPopup .row2{gap:8px !important}
+/* step nav */
+#orderPopup .form-nav{gap:8px !important;margin:12px 0 0 !important}
+#orderPopup .nav-btn{flex:1 !important;border-radius:10px !important;font-size:13.5px !important;font-weight:800 !important;padding:11px 14px !important;min-height:44px !important;box-shadow:none !important;border:1.5px solid #E2E8F0 !important;background:#fff !important;color:#334255 !important;letter-spacing:0 !important}
+#orderPopup .nav-next{background:linear-gradient(135deg,#1F5138,#143A2B) !important;border-color:#143A2B !important;color:#fff !important}
+#orderPopup .nav-next:hover{filter:brightness(1.1) !important}
+#orderPopup .nav-back:hover{background:#F5F8FA !important;border-color:#CBD5E1 !important}
+/* razorpay strip */
+#orderPopup .rzp-strip{display:flex !important;align-items:center !important;gap:7px !important;background:#F6FAF8 !important;border:1px solid #E1EDE6 !important;border-radius:9px !important;padding:7px 10px !important;margin:0 0 11px !important}
+#orderPopup .rzp-strip img{height:13px !important;width:auto !important;display:block !important;max-width:none !important}
+#orderPopup .rzp-strip span{font-size:10px !important;color:#5C6B7A !important;font-weight:600 !important;line-height:1.25 !important}
+#orderPopup .pay-label{display:block !important;font-size:11.5px !important;font-weight:800 !important;color:#334155 !important;margin:0 0 7px !important;letter-spacing:0 !important;text-transform:none !important}
+#orderPopup .pay-label::before,#orderPopup .pay-label::after{display:none !important}
+/* payment cards */
+#orderPopup .pay-grid{gap:7px !important;margin:0 0 12px !important;display:flex !important;flex-direction:column !important}
+#orderPopup .pay-card{display:grid !important;grid-template-columns:18px minmax(0,1fr) auto !important;align-items:center !important;gap:10px !important;padding:10px 12px !important;border:1.5px solid #E2E8F0 !important;border-radius:11px !important;background:#fff !important;box-shadow:none !important;transform:none !important}
+#orderPopup .pay-card:hover{border-color:#C9D6CF !important;box-shadow:none !important;transform:none !important}
+#orderPopup .pay-card.selected,#orderPopup .pay-card:has(input:checked){border-color:#1B4332 !important;background:#F5FBF7 !important;box-shadow:0 0 0 3px rgba(27,67,50,.10) !important}
+#orderPopup .pay-card.selected::after{display:none !important;content:none !important}
+#orderPopup .pay-card input{position:absolute !important;opacity:0 !important;width:1px !important;height:1px !important;pointer-events:none !important}
+#orderPopup .pay-radio{width:18px !important;height:18px !important;border-radius:50% !important;border:1.6px solid #C3CEDC !important;background:#fff !important;flex:0 0 auto !important;position:relative !important;display:grid !important;place-items:center !important}
+#orderPopup .pay-card.selected .pay-radio,#orderPopup .pay-card:has(input:checked) .pay-radio{border-color:#1B4332 !important}
+#orderPopup .pay-card.selected .pay-radio::after,#orderPopup .pay-card:has(input:checked) .pay-radio::after{content:"" !important;position:static !important;inset:auto !important;width:9px !important;height:9px !important;border-radius:50% !important;background:#1B4332 !important}
+#orderPopup .pay-body{min-width:0 !important;display:block !important}
+#orderPopup .pay-title-row{display:flex !important;align-items:center !important;gap:5px !important;flex-wrap:wrap !important;line-height:1.25 !important}
+#orderPopup .pay-title{font-size:12.5px !important;font-weight:800 !important;color:#0F172A !important;letter-spacing:-.01em !important}
+#orderPopup .pay-badge{background:#ECFDF5 !important;color:#047857 !important;font-weight:800 !important;font-size:8.5px !important;padding:2px 6px !important;border-radius:5px !important;letter-spacing:.02em !important;text-transform:none !important;white-space:nowrap !important;line-height:1.4 !important}
+#orderPopup .pay-sub{display:block !important;font-size:10px !important;font-weight:500 !important;color:#6B7A8B !important;line-height:1.35 !important;margin-top:2px !important}
+#orderPopup .pay-save{display:inline-block !important;margin-top:4px !important;background:#ECFDF5 !important;color:#047857 !important;font-size:9px !important;font-weight:800 !important;font-style:normal !important;padding:2px 6px !important;border-radius:5px !important;line-height:1.4 !important}
+#orderPopup .pay-amt{font-size:14.5px !important;font-weight:800 !important;color:#12362A !important;letter-spacing:-.01em !important;white-space:nowrap !important}
+/* summary */
+#orderPopup .summary{background:#FBFCFD !important;border:1px solid #E9EEF3 !important;border-radius:11px !important;padding:10px 12px !important;margin:11px 0 12px !important}
+#orderPopup .s-row{display:flex !important;justify-content:space-between !important;gap:10px !important;font-size:11.5px !important;font-weight:600 !important;color:#5A6776 !important;padding:3px 0 !important}
+#orderPopup .s-row b{color:#0F172A !important;font-weight:800 !important;font-size:11.5px !important}
+#orderPopup .s-row .green{color:#047857 !important}
+#orderPopup .s-total{border-top:1px dashed #DCE4EC !important;margin-top:6px !important;padding-top:8px !important;font-size:12.5px !important;color:#0F172A !important;font-weight:800 !important;background:transparent !important;border-radius:0 !important;box-shadow:none !important}
+#orderPopup .s-total b{color:#12362A !important;font-size:16px !important;font-weight:800 !important;letter-spacing:-.02em !important}
+#orderPopup .s-savings{display:block !important;width:auto !important;max-width:100% !important;margin:8px 0 0 !important;padding:5px 9px !important;background:#ECFDF5 !important;border:1px solid #C8F0DA !important;border-radius:7px !important;text-align:center !important;font-size:10px !important;font-weight:700 !important;color:#047857 !important;line-height:1.4 !important}
+#orderPopup .s-savings strong{color:#047857 !important;font-size:11px !important;font-weight:800 !important}
+#orderPopup .s-savings[style*="display:none"],#orderPopup .s-savings[style*="display: none"]{display:none !important}
+/* cta */
+#orderPopup .cta-order{position:relative !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:1px !important;width:100% !important;background:linear-gradient(135deg,#1F5138,#12362A) !important;border:0 !important;border-radius:11px !important;padding:12px 16px 12px 42px !important;margin:0 !important;box-shadow:0 10px 22px -8px rgba(18,54,42,.55) !important;color:#fff !important;overflow:visible !important;letter-spacing:0 !important;min-height:50px !important}
+#orderPopup .cta-order::before{content:"" !important;position:absolute !important;left:15px !important;top:50% !important;transform:translateY(-50%) !important;width:15px !important;height:15px !important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round'%3E%3Crect x='4.6' y='10.2' width='14.8' height='9.6' rx='2.4'/%3E%3Cpath d='M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4'/%3E%3C/svg%3E") center/contain no-repeat !important;opacity:.95 !important;animation:none !important}
+#orderPopup .cta-order::after{display:none !important;content:none !important}
+#orderPopup .cta-order span{font-size:14.5px !important;font-weight:800 !important;letter-spacing:-.01em !important;line-height:1.25 !important}
+#orderPopup .cta-order small{font-size:9.5px !important;font-weight:600 !important;opacity:.82 !important;letter-spacing:.01em !important;line-height:1.3 !important}
+#orderPopup .cta-order:disabled{opacity:.7 !important}
+/* trust badges */
+#orderPopup .trust-foot{margin:11px 0 0 !important;padding:0 !important}
+#orderPopup .oh-badges{display:flex !important;align-items:center !important;justify-content:center !important;gap:5px !important;flex-wrap:wrap !important}
+#orderPopup .oh-badge{display:inline-flex !important;align-items:center !important;gap:4px !important;height:24px !important;padding:0 7px !important;background:#F8FAFC !important;border:1px solid #E7EDF3 !important;border-radius:6px !important;box-shadow:none !important;line-height:1 !important}
+#orderPopup .oh-badge svg{height:11px !important;width:auto !important;display:block !important}
+#orderPopup .oh-badge b{font-size:9px !important;font-weight:800 !important;color:#4B5A6B !important;letter-spacing:.01em !important;line-height:1 !important}
+#orderPopup .oh-badge-rzp img{height:11px !important;width:auto !important;display:block !important;max-width:none !important}
+#orderPopup .oh-badge-sec{background:#F2FAF5 !important;border-color:#D7EFE1 !important;color:#0F8A5F !important}
+#orderPopup .oh-badge-sec b{color:#047857 !important}
+#orderPopup .oh-verified{display:flex !important;align-items:center !important;justify-content:center !important;gap:4px !important;margin-top:7px !important;font-size:9px !important;font-weight:600 !important;color:#8592A0 !important;letter-spacing:.01em !important}
+#orderPopup .oh-verified svg{width:10px !important;height:10px !important;color:#0F8A5F !important;flex:0 0 auto !important}
+#orderPopup .form-err{font-size:12px !important;padding:9px 11px !important;border-radius:9px !important;margin:9px 0 0 !important}
+@media(max-width:400px){
+  #orderPopup .oh-brand-x{display:none !important}
+  #orderPopup .oh-brand img{width:56px !important}
+  #orderPopup .pay-card{grid-template-columns:17px minmax(0,1fr) auto !important;gap:8px !important;padding:9px 11px !important}
+  #orderPopup .pay-amt{font-size:13.5px !important}
+}
+@media(max-width:340px){
+  #orderPopup .oh-trust em{display:none !important}
+  #orderPopup .oh-trust{padding:5px !important}
+}
 </style>
 
 <script>
