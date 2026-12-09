@@ -239,15 +239,17 @@ function trackFbEvent(eventName, params, eventId, userExtra) {
     var btn = $('#oBtn');
     if(btn){
       var mainText, subText;
+      /* Popup CTA: text only — the lock icon is drawn as an inline SVG by the
+         checkout modal CSS, so emoji must not leak into the button label. */
       if(m === 'prepaid'){
-        mainText = '⚡ Order Now - '+amtF;
-        subText = '🔒 Secure Online Payment';
+        mainText = 'Order Now - '+amtF;
+        subText = 'Secure online payment';
       } else if(m === 'cod'){
-        mainText = '⚡ Order Now (COD) - '+amtF;
-        subText = '🔒 No advance • Pay '+amtF+' on delivery';
+        mainText = 'Order Now (COD) - '+amtF;
+        subText = 'No advance • Pay '+amtF+' on delivery';
       } else {
-        mainText = '🔖 Book with '+advF+' Advance';
-        subText = '🔐 Pay '+advF+' via Razorpay • Pay '+restF+' cash on delivery (Total '+amtF+')';
+        mainText = 'Book with '+advF+' advance';
+        subText = 'Pay '+advF+' via Razorpay • '+restF+' cash on delivery (Total '+amtF+')';
       }
       btn.innerHTML = '<span>'+mainText+'</span><small>'+subText+'</small>';
     }

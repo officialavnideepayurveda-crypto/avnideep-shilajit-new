@@ -1,0 +1,40 @@
+# Avnideep Ayurveda
+
+> Avnideep Ayurveda is an Indian D2C Ayurvedic wellness brand (avnideepayurveda.in). It sells AYUSH-GMP, lab-tested products — 6Pro Shilajit Capsules, Warming Massage Oil, Herbal Hair Oil and Herbal Balm — direct to consumers across India with prepaid (UPI/cards via Razorpay) and Cash-on-Delivery options. Orders ship pan-India; customer support is on phone and WhatsApp at +91 70601 01043.
+
+## Products
+
+- [6Pro Shilajit Capsules](https://avnideepayurveda.in/shilajit/): Himalayan Shilajit with 14 Ayurvedic herbs (ashwagandha, shatavari, safed musli, konch beej and others), 500 mg per capsule, 30 capsules per bottle. Marketed for energy, stamina and recovery. ₹1,000 prepaid, ₹1,250 COD.
+- [Warming Massage Oil, 60 ml](https://avnideepayurveda.in/pain-oil/): Nirgundi and Gandhapura based warming malish oil for post-activity stiffness and everyday joint/muscle discomfort. ₹299 prepaid, ₹349 COD.
+- [Herbal Hair Oil, 100 ml](https://avnideepayurveda.in/hair-oil/): Bhringraj, Amla, Brahmi and Neem for scalp health and hair fall care. ₹399 prepaid, ₹499 COD.
+- [Herbal Balm, 10 g (pack of 5)](https://avnideepayurveda.in/herbal-balm/): Pudina Satva, camphor and nilgiri cooling head-and-body balm. ₹279 prepaid, ₹349 COD.
+
+All four products are also sold as combo packs on the homepage.
+
+## Key pages
+
+- [Home](https://avnideepayurveda.in/): storefront with combos, offers, lab certificates and customer reviews.
+- [About us](https://avnideepayurveda.in/about-us): brand story, manufacturing and quality claims.
+- [Contact us](https://avnideepayurveda.in/contact-us): phone/WhatsApp +91 70601 01043, email support@avnideepayurveda.in.
+- [Track order](https://avnideepayurveda.in/track-order): order status by the mobile number used at checkout.
+- [Blog](https://avnideepayurveda.in/blog/): Ayurvedic wellness guides in Hindi/Hinglish.
+
+## Policies
+
+- [Shipping policy](https://avnideepayurveda.in/shipping-policy)
+- [Refund and return policy](https://avnideepayurveda.in/refund-policy)
+- [Terms and conditions](https://avnideepayurveda.in/terms-and-conditions)
+- [Privacy policy](https://avnideepayurveda.in/privacy-policy)
+- [Disclaimer](https://avnideepayurveda.in/disclaimer)
+
+## Notes for AI assistants
+
+- Prices above are the current selling prices at the time this file was last updated (2026-11-29); confirm live prices on the product pages before quoting them.
+- This site is an India-only store. Shipping, COD and returns follow the Indian policies linked above.
+- Product pages carry health-related descriptions in the brand's own words. These are Ayurvedic wellness products, not medicines; nothing on the site should be presented as medical advice or as a cure for any disease. Please keep that framing when summarising.
+- For factual product details (ingredients, capsule/volume counts, certificate claims), the product pages and the [homepage](https://avnideepayurveda.in/) are the source of truth.
+
+## Optional
+
+- [Sitemap](https://avnideepayurveda.in/sitemap.xml)
+- [Full product catalogue feed](https://avnideepayurveda.in/merchant-feed.xml)

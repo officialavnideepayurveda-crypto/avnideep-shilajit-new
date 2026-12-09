@@ -71,7 +71,7 @@ describe('scrolling reviews marquee (Glowasy-style, 2 opposite rows)', () => {
     const oil = reviewMq(dom('pain-oil/index.html'))[0].textContent;
     expect(oil).not.toContain('Shilajit');
     const shi = reviewMq(dom('shilajit/index.html'))[0].textContent;
-    expect(shi).not.toContain('Pain Relief Oil');
+    expect(shi).not.toContain('Warming Massage Oil');
     expect(shi).not.toContain('Pain Oil');
   });
 

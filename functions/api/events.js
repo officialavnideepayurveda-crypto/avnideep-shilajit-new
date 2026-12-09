@@ -22,34 +22,57 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+const ALLOWED_EVENTS = new Set([
+  'PageView', 'ViewContent', 'Lead', 'Contact', 'AddToCart',
+  'InitiateCheckout', 'AddPaymentInfo', 'Purchase'
+]);
+const SAFE_ID = /^[A-Za-z0-9._:-]{1,120}$/;
+
+function allowedHosts(env) {
+  const hosts = ['avnideepayurveda.in'];
+  try {
+    if (env.ALLOWED_ORIGIN) hosts.push(new URL(env.ALLOWED_ORIGIN).hostname.toLowerCase());
+  } catch (e) {}
+  // Preview/staging domains must opt in explicitly; otherwise only the
+  // production domain can relay events into the production dataset.
+  if (env.ALLOW_STAGING === '1') {
+    hosts.push('localhost', '127.0.0.1', 'avnideep-shilajit-new.pages.dev');
+  }
+  return [...new Set(hosts.filter(Boolean))];
+}
+
+function hostAllowed(host, env) {
+  const h = String(host || '').toLowerCase();
+  return allowedHosts(env).some((allowed) => h === allowed || h.endsWith('.' + allowed));
+}
+
 export async function onRequestPost(context) {
   const { request, env, waitUntil } = context;
 
-  // Origin validation - compare HOSTNAMES exactly. A prefix check let
-  // "https://avnideepayurveda.in.evil.com" through.
+  // Origin validation - this relay is browser-only, so a missing Origin is
+  // not a trusted server call. Compare hostnames exactly (plus owned
+  // subdomains) so "avnideepayurveda.in.evil.com" cannot pass.
   const origin = request.headers.get('Origin') || request.headers.get('Referer') || '';
-  if (origin) {
-    let originHost = '';
-    try {
-      originHost = new URL(origin).hostname.toLowerCase();
-    } catch (e) {
-      return new Response(JSON.stringify({ error: 'Invalid origin' }), {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
-    let allowedHost = 'avnideepayurveda.in';
-    try {
-      if (env.ALLOWED_ORIGIN) allowedHost = new URL(env.ALLOWED_ORIGIN).hostname.toLowerCase();
-    } catch (e) {}
-    const allowedHosts = [allowedHost, 'avnideepayurveda.in', 'avnideep-shilajit-new.pages.dev', 'localhost', '127.0.0.1'];
-    const okOrigin = allowedHosts.some((h) => h && (originHost === h || originHost.endsWith('.' + h)));
-    if (!okOrigin) {
-      return new Response(JSON.stringify({ error: 'Invalid origin' }), {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
+  if (!origin) {
+    return new Response(JSON.stringify({ error: 'Origin required' }), {
+      status: 403,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+  }
+  let originHost = '';
+  try {
+    originHost = new URL(origin).hostname.toLowerCase();
+  } catch (e) {
+    return new Response(JSON.stringify({ error: 'Invalid origin' }), {
+      status: 403,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+  }
+  if (!hostAllowed(originHost, env)) {
+    return new Response(JSON.stringify({ error: 'Invalid origin' }), {
+      status: 403,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
   }
 
   // Per-IP throttle so the CAPI relay cannot be flooded from one client.
@@ -71,16 +94,61 @@ export async function onRequestPost(context) {
 
   try {
     const body = await request.json();
-    const { event_name, event_id, user_data, custom_data, event_source_url } = body;
+    const user_data = body.user_data;
+    const custom_data = body.custom_data;
+    const event_name = String(body.event_name || '').trim();
+    const event_id = String(body.event_id || '').trim();
     // Do NOT log raw user_data - it carries plaintext customer name/phone.
-    console.log(`[CAPILOG] BROWSER CAPI RECEIVED: event_name=${event_name} event_id=${event_id} custom_data=${JSON.stringify(custom_data)} has_user_data=${!!user_data}`);
+    console.log(`[CAPILOG] BROWSER CAPI RECEIVED: event_name=${event_name} event_id=${event_id}`);
 
     // Validate required fields
     if (!event_name) {
       return jsonResponse({ error: 'event_name is required' }, 400);
     }
+    if (!ALLOWED_EVENTS.has(event_name)) {
+      return jsonResponse({ error: 'event_name not allowed' }, 400);
+    }
     if (!event_id) {
       return jsonResponse({ error: 'event_id is required for dedup' }, 400);
+    }
+    if (!SAFE_ID.test(event_id)) {
+      return jsonResponse({ error: 'Invalid event_id' }, 400);
+    }
+
+    const orderId = String(custom_data?.order_id || '').trim();
+    if (orderId && !SAFE_ID.test(orderId)) {
+      return jsonResponse({ error: 'Invalid order_id' }, 400);
+    }
+
+    // A Purchase relayed from the browser is only trusted for an existing COD
+    // order. Prepaid/advance purchases are sent by the verified server PATCH,
+    // never by this public endpoint.
+    if (event_name === 'Purchase') {
+      if (!orderId) {
+        return jsonResponse({ error: 'order_id is required for Purchase' }, 400);
+      }
+      if (!env?.DB) {
+        return jsonResponse({ error: 'Order storage unavailable' }, 503);
+      }
+      const row = await env.DB.prepare(
+        'SELECT payment_method, status FROM orders WHERE order_id = ?'
+      ).bind(orderId).first();
+      if (!row) {
+        return jsonResponse({ error: 'Order not found' }, 403);
+      }
+      const method = String(row.payment_method || '').toLowerCase();
+      const status = String(row.status || '').toLowerCase();
+      if (method !== 'cod' || ['cancelled', 'canceled', 'refunded', 'failed'].includes(status)) {
+        return jsonResponse({ error: 'Order is not eligible for browser Purchase' }, 403);
+      }
+    }
+
+    let event_source_url = String(body.event_source_url || '');
+    try {
+      const src = new URL(event_source_url);
+      if (!hostAllowed(src.hostname, env)) event_source_url = '';
+    } catch (e) {
+      event_source_url = '';
     }
 
     // Build user_data with hashed PII
@@ -117,7 +185,10 @@ export async function onRequestPost(context) {
       orderId: custom_data?.order_id,
       contentName: custom_data?.content_name,
       contentType: custom_data?.content_type,
-      contentIds: custom_data?.content_ids,
+      // Lowercase so relayed events match the catalog ids exactly.
+      contentIds: Array.isArray(custom_data?.content_ids)
+        ? custom_data.content_ids.map((id) => String(id).toLowerCase())
+        : custom_data?.content_ids,
       numItems: custom_data?.num_items,
       contents: custom_data?.contents,
       contentCategory: custom_data?.content_category,
@@ -139,22 +210,13 @@ export async function onRequestPost(context) {
       timeout: 4000,
       retries: 1
     });
-    // Dedup: when this is a Purchase event carrying an order_id (COD thank-you flow),
-    // mark purchase_capi_sent in D1 AFTER Meta confirms, so a later PATCH/webhook
-    // confirm for the same order cannot double-fire Purchase CAPI.
-    const dedupPromise = capiPromise.then((res) => {
-      if (event_name === 'Purchase' && res && res.ok && custom_data && custom_data.order_id && env && env.DB) {
-        // Only flip the flag if it isn't already set, so a replayed event cannot
-        // rewrite state for an order that already fired Purchase.
-        return env.DB.prepare('UPDATE orders SET purchase_capi_sent = 1 WHERE order_id = ? AND (purchase_capi_sent IS NULL OR purchase_capi_sent = 0)')
-          .bind(String(custom_data.order_id)).run().then(() => res).catch(() => res);
-      }
-      return res;
-    });
+    // Never mutate order state from this public relay. The verified server
+    // PATCH/webhook owns purchase_capi_sent; allowing the browser to flip it
+    // let an unauthenticated caller suppress the real Purchase event.
     if (typeof waitUntil === 'function') {
-      waitUntil(dedupPromise.catch(() => {}));
+      waitUntil(capiPromise.catch(() => {}));
     } else {
-      dedupPromise.catch(() => {});
+      capiPromise.catch(() => {});
     }
 
     return jsonResponse({

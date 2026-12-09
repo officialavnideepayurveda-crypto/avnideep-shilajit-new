@@ -216,10 +216,10 @@ describe('/api/order prices the pack server-side when amount is omitted', () => 
     // PRICING RULE: COD = MRP, prepaid = MRP - 20%.
     // oil MRP 349 / 698 / 1047 · shilajit 1250 / 2500 / 3750 ·
     // balm 349 / 698 / 1047 · hair 499 / 998 / 1497
-    ['Avnideep Pain Relief Oil 60ml', 'cod', 349],
-    ['Avnideep Pain Relief Oil 60ml', 'prepaid', 299],
-    ['Avnideep Pain Relief Oil 60ml (Pack of 3)', 'cod', 1047],
-    ['Avnideep Pain Relief Oil 60ml (Pack of 2)', 'prepaid', 558],
+    ['Avnideep Warming Massage Oil 60ml', 'cod', 349],
+    ['Avnideep Warming Massage Oil 60ml', 'prepaid', 299],
+    ['Avnideep Warming Massage Oil 60ml (Pack of 3)', 'cod', 1047],
+    ['Avnideep Warming Massage Oil 60ml (Pack of 2)', 'prepaid', 558],
     ['Avnideep 6Pro Shilajit Capsules (Pack of 3)', 'prepaid', 3000],
     ['Avnideep 6Pro Shilajit Capsules (Pack of 2)', 'prepaid', 2000],
     ['Avnideep Herbal Balm 10g (Pack of 2)', 'cod', 698],

@@ -114,7 +114,7 @@ describe("opt-in config", () => {
   it("maps order labels to catalogue SKUs", () => {
     const w = loadGcr();
     expect(w.AVN_GCR.skusFromText("Avnideep 6Pro Shilajit Capsules")).toContain("AVN-6PRO-001");
-    expect(w.AVN_GCR.skusFromText("Pain Relief Oil 60ml")).toContain("AVN-OIL-001");
+    expect(w.AVN_GCR.skusFromText("Warming Massage Oil 60ml")).toContain("AVN-OIL-001");
     expect(w.AVN_GCR.skusFromText("Herbal Hair Oil")).toContain("AVN-HAIR-001");
     expect(w.AVN_GCR.skusFromText("")).toEqual([]);
   });

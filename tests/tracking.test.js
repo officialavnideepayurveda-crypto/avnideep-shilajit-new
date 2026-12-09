@@ -117,7 +117,10 @@ function simulateThankYouTracking({
 
   if (amount === null || isNaN(amount)) amount = isRazorpaySuccess ? 999 : 1250;
 
-  const shouldTrackPurchase = (isRazorpaySuccess || isConfirmedCod) && !alreadyFired && !isDuplicate;
+  // The page requires a server-confirmed order now: an internal order_id plus a
+  // real payment signal. A bare razorpay_payment_id is NOT enough.
+  const serverConfirmed = !!orderId && (isRazorpaySuccess || method === 'cod');
+  const shouldTrackPurchase = serverConfirmed && !alreadyFired && !isDuplicate;
 
   // Pixel firing
   let purchaseTracked = false;
@@ -441,11 +444,8 @@ describe('No fake purchases', () => {
       },
     });
 
-    expect(result.shouldTrackPurchase).toBe(true);
-    expect(result.pixelEvents).toHaveLength(1);
-
-    // eventId should fall back to razorpay_payment_id
-    expect(result.pixelEvents[0].params.eventID).toBe('pay_NoOrderId123');
+    expect(result.shouldTrackPurchase).toBe(false);
+    expect(result.pixelEvents).toHaveLength(0);
 
     // PATCH should NOT be called (no orderId)
     expect(result.capiPatchCalls).toHaveLength(0);

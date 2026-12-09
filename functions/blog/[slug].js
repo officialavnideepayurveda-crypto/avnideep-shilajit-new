@@ -94,7 +94,7 @@ export async function onRequestGet(context) {
 ${post.body_html}
 </div>
 <div class="art-cta">
-<div><b>Lab-tested Ayurvedic products</b><p>6Pro Shilajit capsules, pain relief oil, hair oil aur herbal balm — COD available.</p></div>
+<div><b>Lab-tested Ayurvedic products</b><p>6Pro Shilajit capsules, warming massage oil, hair oil aur herbal balm — COD available.</p></div>
 <a class="rx-btn" href="/#products">Products dekhein</a>
 </div>
 <p class="art-note">Yeh article sirf general information ke liye hai aur kisi doctor ki salah ka substitute nahi hai. Avnideep products Ayurvedic supplements hain, bimari ki dawa nahi. Koi bhi supplement shuru karne se pehle apne qualified healthcare professional se salah lein. Individual results alag-alag ho sakte hain.</p>
@@ -102,7 +102,7 @@ ${post.body_html}
 <div class="art-related">
 <a href="/blog/">Saare health guides</a>
 <a href="/shilajit/">6Pro Shilajit capsules</a>
-<a href="/pain-oil/">Pain Relief Oil</a>
+<a href="/pain-oil/">Warming Massage Oil</a>
 </div>
 </main>`;
 

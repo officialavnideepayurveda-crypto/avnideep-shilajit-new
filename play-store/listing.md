@@ -16,7 +16,7 @@ _(24 characters)_
 ## Short description (max 80 characters)
 
 ```
-Lab-tested Ayurvedic shilajit, pain relief oil & hair oil. COD + free delivery.
+Lab-tested Ayurvedic shilajit, warming massage oil & hair oil. COD + free delivery.
 ```
 
 _(78 characters)_
@@ -27,7 +27,7 @@ _(78 characters)_
 Avnideep Ayurveda is the official store app for avnideepayurveda.in — lab-tested Ayurvedic wellness products delivered across India, with Cash on Delivery.
 
 WHAT YOU CAN DO IN THE APP
-• Browse the full catalogue: Ayurvedic shilajit capsules, pain relief oil, hair oil and herbal balm
+• Browse the full catalogue: Ayurvedic shilajit capsules, warming massage oil, hair oil and herbal balm
 • Read ingredient lists, how-to-use guidance, FAQ and lab-test details for every product
 • Choose pack size, pay by COD or prepaid (UPI / card / netbanking via Razorpay)
 • Place an order in under a minute — no account or password needed
@@ -43,7 +43,7 @@ WHY PEOPLE SHOP WITH US
 
 OUR RANGE
 • 6Pro Shilajit Capsules — Himalayan shilajit with 14 Ayurvedic herbs, 30 capsules
-• Pain Relief Oil 60 ml — Nirgundi + Gandhapura, for external use
+• Warming Massage Oil 60 ml — Nirgundi + Gandhapura, for external use
 • Hair Oil 100 ml — Bhringraj, Amla and Neem
 • Herbal Balm 25 g — for external application
 

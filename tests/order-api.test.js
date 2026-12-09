@@ -196,7 +196,7 @@ describe('COD order — success path', () => {
 
     const request = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42' },
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body),
     });
 
@@ -245,7 +245,7 @@ describe('COD order — duplicate path', () => {
 
     const req1 = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42' },
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body1),
     });
     await onRequestPost({ request: req1, env: mockEnv, waitUntil: vi.fn() });
@@ -264,7 +264,7 @@ describe('COD order — duplicate path', () => {
 
     const req2 = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42' },
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body2),
     });
     const response2 = await onRequestPost({ request: req2, env: mockEnv, waitUntil: vi.fn() });
@@ -295,7 +295,7 @@ describe('COD order — duplicate path', () => {
 
     const req1 = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42' },
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body1),
     });
     const res1 = await onRequestPost({ request: req1, env: mockEnv, waitUntil: vi.fn() });
@@ -315,7 +315,7 @@ describe('COD order — duplicate path', () => {
 
     const req2 = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42' },
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body2),
     });
     const res2 = await onRequestPost({ request: req2, env: mockEnv, waitUntil: vi.fn() });
@@ -353,7 +353,7 @@ describe('COD order — failure path', () => {
 
     const request = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42' },
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body),
     });
 
@@ -384,7 +384,7 @@ describe('Prepaid order — InitiateCheckout path', () => {
 
     const request = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42' },
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body),
     });
 
@@ -419,7 +419,7 @@ describe('PATCH /api/order — confirm prepaid payment', () => {
 
     const postReq = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42' },
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(postBody),
     });
     const postRes = await onRequestPost({ request: postReq, env: mockEnv, waitUntil: vi.fn() });
@@ -443,7 +443,7 @@ describe('PATCH /api/order — confirm prepaid payment', () => {
 
     const patchReq = new Request('https://avnideepayurveda.in/api/order', {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42' },
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.42', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(patchBody),
     });
     // Collect fire-and-forget background work (CAPI Purchase, Telegram, Email)
@@ -477,7 +477,7 @@ describe('PATCH /api/order — confirm prepaid payment', () => {
 
     const postReq = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(postBody),
     });
     await onRequestPost({ request: postReq, env: mockEnv, waitUntil: vi.fn() });
@@ -499,7 +499,7 @@ describe('PATCH /api/order — confirm prepaid payment', () => {
 
     const patchReq1 = new Request('https://avnideepayurveda.in/api/order', {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(patchBody1),
     });
     let pending = [];
@@ -524,7 +524,7 @@ describe('PATCH /api/order — confirm prepaid payment', () => {
 
     const patchReq2 = new Request('https://avnideepayurveda.in/api/order', {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(patchBody2),
     });
     pending = [];
@@ -543,7 +543,7 @@ describe('PATCH /api/order — confirm prepaid payment', () => {
 
     const patchReq = new Request('https://avnideepayurveda.in/api/order', {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(patchBody),
     });
     const res = await onRequestPatch({ request: patchReq, env: mockEnv });
@@ -564,7 +564,7 @@ describe('PATCH /api/order — confirm prepaid payment', () => {
     };
     const postReq = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(postBody),
     });
     await onRequestPost({ request: postReq, env: mockEnv, waitUntil: vi.fn() });
@@ -573,7 +573,7 @@ describe('PATCH /api/order — confirm prepaid payment', () => {
     // Exactly the payload an attacker used to be able to send.
     const patchReq = new Request('https://avnideepayurveda.in/api/order', {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify({ orderId: 'AVN-1712345678-patch3', autoConfirm: true }),
     });
     const res = await onRequestPatch({ request: patchReq, env: mockEnv, waitUntil: vi.fn() });
@@ -590,7 +590,7 @@ describe('PATCH /api/order — confirm prepaid payment', () => {
 
     const patchReq = new Request('https://avnideepayurveda.in/api/order', {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify({
         orderId: 'AVN-1712345678-patch4',
         autoConfirm: true,
@@ -615,7 +615,7 @@ describe('Order API — validation', () => {
 
     const request = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body),
     });
     const response = await onRequestPost({ request, env: mockEnv, waitUntil: vi.fn() });
@@ -637,7 +637,7 @@ describe('Order API — validation', () => {
 
     const request = new Request('https://avnideepayurveda.in/api/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body),
     });
     const response = await onRequestPost({ request, env: mockEnv, waitUntil: vi.fn() });
@@ -690,7 +690,7 @@ describe("Phone normalization � +91 / 0 prefix paste", () => {
     };
     const request = new Request("https://avnideepayurveda.in/api/order", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body),
     });
     const response = await onRequestPost({ request, env: mockEnv, waitUntil: () => {} });
@@ -712,7 +712,7 @@ describe("Phone normalization � +91 / 0 prefix paste", () => {
     };
     const request = new Request("https://avnideepayurveda.in/api/order", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body),
     });
     const response = await onRequestPost({ request, env: mockEnv, waitUntil: () => {} });
@@ -731,7 +731,7 @@ describe("Order API — itemised cart verification", () => {
     const { onRequestPost } = await import("../functions/api/order.js");
     const request = new Request("https://avnideepayurveda.in/api/order", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.42" },
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.42", 'Origin': 'https://avnideepayurveda.in' },
       body: JSON.stringify(body),
     });
     const response = await onRequestPost({ request, env: mockEnv, waitUntil: () => {} });

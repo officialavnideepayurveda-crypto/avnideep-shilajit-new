@@ -32,12 +32,10 @@ async function sha256(str) {
 const hashPhone = capi?.hashPhone || (async (phone) => {
   if (!phone) return '';
   const cleaned = String(phone).replace(/[^\d]/g, '');
-  const normalized = cleaned.length === 10
-    ? '+91' + cleaned
-    : cleaned.length > 10 && cleaned.startsWith('91')
-      ? '+91' + cleaned.slice(-10)
-      : '+91' + cleaned.slice(-10);
-  return sha256(normalized);
+  if (!cleaned) return '';
+  // Meta normalises to digits only: country code + number, NO leading '+'.
+  const last10 = cleaned.length >= 10 ? cleaned.slice(-10) : cleaned;
+  return sha256('91' + last10);
 });
 
 const buildUserData = capi?.buildUserData || (async ({ name, phone, fbp, fbc, ip, ua, orderId, email } = {}) => {
@@ -74,23 +72,23 @@ const buildCustomData = capi?.buildCustomData || (({ value, currency = 'INR', or
 describe('CAPI Utility — phone hashing', () => {
   it('should hash a 10-digit Indian phone number to E.164 format', async () => {
     const hash = await hashPhone('9876543210');
-    expect(hash).toBe(await sha256('+919876543210'));
+    expect(hash).toBe(await sha256('919876543210'));
     expect(hash).toHaveLength(64); // SHA-256 hex is 64 chars
   });
 
   it('should handle phone with +91 prefix', async () => {
     const hash = await hashPhone('+919876543210');
-    expect(hash).toBe(await sha256('+919876543210'));
+    expect(hash).toBe(await sha256('919876543210'));
   });
 
   it('should handle phone with country code 91 but no +', async () => {
     const hash = await hashPhone('919876543210');
-    expect(hash).toBe(await sha256('+919876543210'));
+    expect(hash).toBe(await sha256('919876543210'));
   });
 
   it('should strip non-digit characters', async () => {
     const hash = await hashPhone('987-654-3210');
-    expect(hash).toBe(await sha256('+919876543210'));
+    expect(hash).toBe(await sha256('919876543210'));
   });
 
   it('should return empty string for null/undefined/empty', async () => {
@@ -103,7 +101,7 @@ describe('CAPI Utility — phone hashing', () => {
 describe('CAPI Utility — buildUserData', () => {
   it('should hash phone and include it', async () => {
     const ud = await buildUserData({ phone: '9876543210' });
-    expect(ud.ph).toBe(await sha256('+919876543210'));
+    expect(ud.ph).toBe(await sha256('919876543210'));
     expect(ud.country).toBe(await sha256('in'));
   });
 

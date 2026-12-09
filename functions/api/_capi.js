@@ -16,14 +16,16 @@ async function sha256(str) {
 }
 
 // ============================================================
-// Normalize + hash a phone number to E.164 ('+91' + last 10 digits)
+// Normalize + hash a phone number for Meta.
+// Meta expects digits only, including the country code and WITHOUT a leading
+// plus (e.g. 919876543210), so hash '91' + the last 10 digits.
 // ============================================================
 export async function hashPhone(phone) {
   if (!phone) return '';
   const cleaned = String(phone).replace(/[^0-9]/g, '');
   if (!cleaned) return '';
   const last10 = cleaned.length >= 10 ? cleaned.slice(-10) : cleaned;
-  return sha256('+91' + last10);
+  return sha256('91' + last10);
 }
 
 // ============================================================
@@ -134,7 +136,8 @@ async function sendCAPIEvent({
   const pixelId = env.META_PIXEL_ID;
   const accessToken = env.META_ACCESS_TOKEN;
   const apiVersion = 'v22.0';
-  const url = `https://graph.facebook.com/${apiVersion}/${pixelId}/events?access_token=${accessToken}`;
+  // Send the token in the Authorization header, never in the URL/query string.
+  const url = `https://graph.facebook.com/${apiVersion}/${pixelId}/events`;
 
   const payload = {
     data: [{
@@ -162,7 +165,10 @@ async function sendCAPIEvent({
 
       const response = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`,
+        },
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
@@ -172,12 +178,21 @@ async function sendCAPIEvent({
       const responseData = await response.json().catch(() => ({}));
       console.log(`[CAPI] ${eventName} (${eventId}) attempt ${attempt + 1}: ${response.status}`, JSON.stringify(responseData));
 
-      if (response.ok) {
+      const received = Number(responseData?.events_received);
+      if (response.ok && received > 0) {
         return {
           ok: true,
-          events_received: responseData?.events_received || 1,
+          events_received: received,
           fbtrace_id: responseData?.fbtrace_id || '',
         };
+      }
+
+      // A 200 with events_received:0 means Meta accepted the HTTP call but did
+      // not accept the event (e.g. blocked data source / bad payload). Treating
+      // that as success is how Purchase failures were silently hidden.
+      if (response.ok) {
+        lastError = `Meta received ${received || 0} events`;
+        break;
       }
 
       // Rate limited? Wait and retry

@@ -86,6 +86,24 @@
 .vcar-cap{font-size:12.5px;font-weight:600;color:var(--rx-mut);margin-top:8px;text-align:center}
 .vid{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:16px;background:#000}
 .vid iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.vid.reel-vid{padding-bottom:177.78%}
+.reel-buy{display:flex;align-items:center;gap:8px;margin-top:9px;padding:7px 8px;background:#F5FAF9;border:1px solid #cce2df;border-radius:12px}
+.reel-prod{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.reel-prod img{width:42px;height:42px;flex:0 0 auto;object-fit:contain;border-radius:9px;background:#fff;border:1px solid #e6ece9}
+.reel-info{min-width:0;line-height:1.2}
+.reel-info b{display:block;font-size:11.5px;color:#0E3B2E;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel-info span{display:block;font-size:12px;color:#6b655a;margin-top:2px}
+.reel-info strong{font-size:15px;font-weight:800;color:#0E3B2E}
+.reel-info s{color:#9a948a;margin-left:3px}
+.reel-info i{font-style:normal;margin-left:5px;padding:1px 5px;border-radius:6px;background:#0E3B2E;color:#fff;font-size:9.5px;font-weight:700;vertical-align:1px}
+.reel-btn{flex:0 0 auto;display:inline-block;background:linear-gradient(135deg,#C9A227,#a88417);color:#1d1a10;font-weight:800;font-size:12.5px;padding:10px 13px;border-radius:10px;text-decoration:none;white-space:nowrap;box-shadow:0 4px 12px rgba(201,162,39,.3)}
+.reel-btn:hover{filter:brightness(1.07)}
+.reel-btn:focus-visible{outline:3px solid #0E3B2E;outline-offset:2px}
+/* Reels are 9:16, so a wide column makes them enormous on a PC screen.
+   Cap the card width and fit 3–4 reels per row instead. */
+@media(min-width:760px){#videos .vcar-item{flex-basis:calc((100% - 24px)/3);max-width:300px}}
+@media(min-width:1100px){#videos .vcar-item{flex-basis:calc((100% - 36px)/4);max-width:260px}}
+@media(min-width:760px){#videos .reel-info b{font-size:11px}#videos .reel-btn{font-size:12px;padding:8px 11px}}
 .vcar-arrow{position:absolute;top:43%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border:0;border-radius:50%;background:rgba(18,59,44,.9);color:#fff;font:700 24px/1 system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22);transition:background .2s,opacity .2s}
 .vcar-arrow:hover{background:var(--rx-brand)}
 .vcar-arrow[disabled]{opacity:.28;pointer-events:none}
@@ -339,28 +357,38 @@ body > footer{
 <!-- ═══ 7. VIDEOS ═══ -->
 <section class="rx-section" id="videos"><div class="wrap">
 <div class="rx-head"><h2 id="results-in-action">Results in Action</h2><p>Real customers, real experiences — unedited video reviews.</p></div>
-<div class="vcar" data-vcar role="region" aria-roledescription="carousel" aria-label="Pain Oil customer video reviews" tabindex="0">
+<div class="vcar" data-vcar role="region" aria-roledescription="carousel" aria-label="Customer video reviews" tabindex="0">
 <button class="vcar-arrow vcar-prev" type="button" data-vcar-prev aria-label="Pichla video">‹</button>
 <div class="vcar-view">
 <div class="vcar-track" data-vcar-track>
-<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 1 of 5">
-<div class="vid"><button class="yt-facade" type="button" data-yt="JNseM3P0884" aria-label="Play Customer Review 1"><img src="https://i.ytimg.com/vi/JNseM3P0884/hqdefault.jpg" alt="Customer Review 1" loading="lazy" decoding="async" width="480" height="360"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 1 of 6">
+<div class="vid reel-vid"><button class="yt-facade" type="button" data-yt="3Yg1M4iWsh4" aria-label="Play 6Pro Shilajit customer review"><img src="https://i.ytimg.com/vi/3Yg1M4iWsh4/oar2.jpg" alt="6Pro Shilajit customer review" loading="lazy" decoding="async" width="478" height="850"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="reel-buy"><div class="reel-prod"><img src="https://cdn.avnideepayurveda.in/home/assets/6pro-cut.webp" alt="Avnideep 6Pro Shilajit Capsules" width="48" height="48" loading="lazy" decoding="async"><div class="reel-info"><b>6Pro Shilajit Capsules</b><span><strong>₹1,250</strong> · Prepaid ₹1,000</span></div></div><a class="reel-btn" href="/shilajit/">Buy Now</a></div>
+<div class="vcar-cap">6Pro Shilajit — customer review</div>
+</div>
+<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 2 of 6">
+<div class="vid reel-vid"><button class="yt-facade" type="button" data-yt="IjEMV0Tq8M4" aria-label="Play Customer Review 1"><img src="https://i.ytimg.com/vi/IjEMV0Tq8M4/oar2.jpg" alt="Customer Review 1" loading="lazy" decoding="async" width="478" height="850"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="reel-buy"><div class="reel-prod"><img src="/pain-oil/oil-1.webp" alt="Avnideep Warming Massage Oil 60ml" width="48" height="48" loading="lazy" decoding="async"><div class="reel-info"><b>Warming Massage Oil 60ml</b><span><strong>₹299</strong> <s>₹349</s> <i>20% OFF</i></span></div></div><a class="reel-btn" href="/pain-oil/">Buy Now</a></div>
 <div class="vcar-cap">Customer Review 1</div>
 </div>
-<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 2 of 5">
-<div class="vid"><button class="yt-facade" type="button" data-yt="9zwEJKjwAyM" aria-label="Play Customer Review 2"><img src="https://i.ytimg.com/vi/9zwEJKjwAyM/hqdefault.jpg" alt="Customer Review 2" loading="lazy" decoding="async" width="480" height="360"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 3 of 6">
+<div class="vid reel-vid"><button class="yt-facade" type="button" data-yt="rvzP0wJ65x4" aria-label="Play Customer Review 2"><img src="https://i.ytimg.com/vi/rvzP0wJ65x4/oar2.jpg" alt="Customer Review 2" loading="lazy" decoding="async" width="478" height="850"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="reel-buy"><div class="reel-prod"><img src="/pain-oil/oil-1.webp" alt="Avnideep Warming Massage Oil 60ml" width="48" height="48" loading="lazy" decoding="async"><div class="reel-info"><b>Warming Massage Oil 60ml</b><span><strong>₹299</strong> <s>₹349</s> <i>20% OFF</i></span></div></div><a class="reel-btn" href="/pain-oil/">Buy Now</a></div>
 <div class="vcar-cap">Customer Review 2</div>
 </div>
-<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 3 of 5">
-<div class="vid"><button class="yt-facade" type="button" data-yt="XhpGvknbW5U" aria-label="Play Customer Review 3"><img src="https://i.ytimg.com/vi/XhpGvknbW5U/hqdefault.jpg" alt="Customer Review 3" loading="lazy" decoding="async" width="480" height="360"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 4 of 6">
+<div class="vid reel-vid"><button class="yt-facade" type="button" data-yt="RetG_hhgLXg" aria-label="Play Customer Review 3"><img src="https://i.ytimg.com/vi/RetG_hhgLXg/oar2.jpg" alt="Customer Review 3" loading="lazy" decoding="async" width="478" height="850"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="reel-buy"><div class="reel-prod"><img src="/pain-oil/oil-1.webp" alt="Avnideep Warming Massage Oil 60ml" width="48" height="48" loading="lazy" decoding="async"><div class="reel-info"><b>Warming Massage Oil 60ml</b><span><strong>₹299</strong> <s>₹349</s> <i>20% OFF</i></span></div></div><a class="reel-btn" href="/pain-oil/">Buy Now</a></div>
 <div class="vcar-cap">Customer Review 3</div>
 </div>
-<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 4 of 5">
-<div class="vid"><button class="yt-facade" type="button" data-yt="NpayAnzUOx8" aria-label="Play Customer Review 4"><img src="https://i.ytimg.com/vi/NpayAnzUOx8/hqdefault.jpg" alt="Customer Review 4" loading="lazy" decoding="async" width="480" height="360"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 5 of 6">
+<div class="vid reel-vid"><button class="yt-facade" type="button" data-yt="PjXM4-4ColQ" aria-label="Play Customer Review 4"><img src="https://i.ytimg.com/vi/PjXM4-4ColQ/oar2.jpg" alt="Customer Review 4" loading="lazy" decoding="async" width="478" height="850"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="reel-buy"><div class="reel-prod"><img src="/pain-oil/oil-1.webp" alt="Avnideep Warming Massage Oil 60ml" width="48" height="48" loading="lazy" decoding="async"><div class="reel-info"><b>Warming Massage Oil 60ml</b><span><strong>₹299</strong> <s>₹349</s> <i>20% OFF</i></span></div></div><a class="reel-btn" href="/pain-oil/">Buy Now</a></div>
 <div class="vcar-cap">Customer Review 4</div>
 </div>
-<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 5 of 5">
-<div class="vid"><button class="yt-facade" type="button" data-yt="94kf4_OU4C0" aria-label="Play Customer Review 5"><img src="https://i.ytimg.com/vi/94kf4_OU4C0/hqdefault.jpg" alt="Customer Review 5" loading="lazy" decoding="async" width="480" height="360"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="vcar-item" role="group" aria-roledescription="slide" aria-label="Video 6 of 6">
+<div class="vid reel-vid"><button class="yt-facade" type="button" data-yt="cVKbSWGf3Ss" aria-label="Play Customer Review 5"><img src="https://i.ytimg.com/vi/cVKbSWGf3Ss/oar2.jpg" alt="Customer Review 5" loading="lazy" decoding="async" width="478" height="850"><span class="yt-play" aria-hidden="true">▶</span></button></div>
+<div class="reel-buy"><div class="reel-prod"><img src="/pain-oil/oil-1.webp" alt="Avnideep Warming Massage Oil 60ml" width="48" height="48" loading="lazy" decoding="async"><div class="reel-info"><b>Warming Massage Oil 60ml</b><span><strong>₹299</strong> <s>₹349</s> <i>20% OFF</i></span></div></div><a class="reel-btn" href="/pain-oil/">Buy Now</a></div>
 <div class="vcar-cap">Customer Review 5</div>
 </div>
 </div>
@@ -582,25 +610,25 @@ new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersectin
 <div class="rx-head"><h2 id="trusted-by-thousands">Trusted by Thousands</h2><p>4.8/5 from 2,481+ customer reviews.</p></div>
 <div class="revmq" role="region" aria-label="Customer reviews, auto-scrolling">
 <div class="revmq-row"><div class="revmq-track">
-<div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"3 months se use kar raha hu, energy levels through the roof! Fatigue walo ke liye highly recommended."</p><div class="who"><span class="ava">R</span><span><b>Rahul Sharma, Delhi</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
+<div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"3 months se use kar raha hu, dinbhar energy bani rehti hai. Routine me lena aasan hai."</p><div class="who"><span class="ava">R</span><span><b>Rahul Sharma, Delhi</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
 <div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Warming Massage Oil is magic. Warming malish ke baad movement comfortable lagta hai. Truly authentic."</p><div class="who"><span class="ava">P</span><span><b>Priya Patel</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
 <div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Best service from Avnideep Ayurveda and special thanks to Mr. Vivek Ji."</p><div class="who"><span class="ava">A</span><span><b>Ayush Bhatt</b><br><small>Google • ✓ Verified</small></span></div></div>
 <div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Best quality product and timely delivery."</p><div class="who"><span class="ava">S</span><span><b>Surendra Bharti</b><br><small>Google • ✓ Verified</small></span></div></div>
-<div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Kamar dard me raat ko lagati hu, subah halka lagta hai. COD par mangwaya, 4 din me aa gaya."</p><div class="who"><span class="ava">M</span><span><b>Meena Devi, Patna</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
-<div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"3 months se use kar raha hu, energy levels through the roof! Fatigue walo ke liye highly recommended."</p><div class="who"><span class="ava">R</span><span><b>Rahul Sharma, Delhi</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
+<div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Raat ko malish karke lagati hu, subah halki warming feel hoti hai. COD par mangwaya, 4 din me aa gaya."</p><div class="who"><span class="ava">M</span><span><b>Meena Devi, Patna</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
+<div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"3 months se use kar raha hu, dinbhar energy bani rehti hai. Routine me lena aasan hai."</p><div class="who"><span class="ava">R</span><span><b>Rahul Sharma, Delhi</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
 <div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Warming Massage Oil is magic. Warming malish ke baad movement comfortable lagta hai. Truly authentic."</p><div class="who"><span class="ava">P</span><span><b>Priya Patel</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
 <div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Best service from Avnideep Ayurveda and special thanks to Mr. Vivek Ji."</p><div class="who"><span class="ava">A</span><span><b>Ayush Bhatt</b><br><small>Google • ✓ Verified</small></span></div></div>
 <div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Best quality product and timely delivery."</p><div class="who"><span class="ava">S</span><span><b>Surendra Bharti</b><br><small>Google • ✓ Verified</small></span></div></div>
-<div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Kamar dard me raat ko lagati hu, subah halka lagta hai. COD par mangwaya, 4 din me aa gaya."</p><div class="who"><span class="ava">M</span><span><b>Meena Devi, Patna</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
+<div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Raat ko malish karke lagati hu, subah halki warming feel hoti hai. COD par mangwaya, 4 din me aa gaya."</p><div class="who"><span class="ava">M</span><span><b>Meena Devi, Patna</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
 </div></div>
 <div class="revmq-row rev"><div class="revmq-track">
-<div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Prepaid offer me liya. Koi side effect nahi. 10/10 recommend."</p><div class="who"><span class="ava">S</span><span><b>Suresh Kumar, Bangalore</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
-<div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Kandhe ke dard me 1 hafte me aaram. Smell halki hai, kapdo par daag nahi padta."</p><div class="who"><span class="ava">A</span><span><b>Anil Sharma, Meerut</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
+<div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Prepaid offer me liya. Koi side effect nahi laga. 10/10 recommend."</p><div class="who"><span class="ava">S</span><span><b>Suresh Kumar, Bangalore</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
+<div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Kandhe ki malish ke liye use karta hu. Smell halki hai, kapdo par daag nahi padta."</p><div class="who"><span class="ava">A</span><span><b>Anil Sharma, Meerut</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
 <div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Papa (58) ke liye liya, kehte hain dinbhar active rehte hain. COD me 3 din me delivery mili."</p><div class="who"><span class="ava">N</span><span><b>Neha Gupta, Jaipur</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
 <div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Lab report ka QR dekhkar bharosa hua. Pehle single liya tha, ab Pack of 2 mangwaya."</p><div class="who"><span class="ava">D</span><span><b>Deepak Yadav, Varanasi</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
 <div class="rx-rev"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Office ke baad lagati hu — halki warming feel turant milti hai."</p><div class="who"><span class="ava">R</span><span><b>Rina Shah, Mumbai</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
-<div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Prepaid offer me liya. Koi side effect nahi. 10/10 recommend."</p><div class="who"><span class="ava">S</span><span><b>Suresh Kumar, Bangalore</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
-<div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Kandhe ke dard me 1 hafte me aaram. Smell halki hai, kapdo par daag nahi padta."</p><div class="who"><span class="ava">A</span><span><b>Anil Sharma, Meerut</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
+<div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Prepaid offer me liya. Koi side effect nahi laga. 10/10 recommend."</p><div class="who"><span class="ava">S</span><span><b>Suresh Kumar, Bangalore</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
+<div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Kandhe ki malish ke liye use karta hu. Smell halki hai, kapdo par daag nahi padta."</p><div class="who"><span class="ava">A</span><span><b>Anil Sharma, Meerut</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>
 <div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Papa (58) ke liye liya, kehte hain dinbhar active rehte hain. COD me 3 din me delivery mili."</p><div class="who"><span class="ava">N</span><span><b>Neha Gupta, Jaipur</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
 <div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Lab report ka QR dekhkar bharosa hua. Pehle single liya tha, ab Pack of 2 mangwaya."</p><div class="who"><span class="ava">D</span><span><b>Deepak Yadav, Varanasi</b><br><small>Shilajit • ✓ Verified</small></span></div></div>
 <div class="rx-rev" aria-hidden="true"><span class="stars">★★★★★</span><p style="margin:8px 0 0">"Office ke baad lagati hu — halki warming feel turant milti hai."</p><div class="who"><span class="ava">R</span><span><b>Rina Shah, Mumbai</b><br><small>Pain Oil • ✓ Verified</small></span></div></div>

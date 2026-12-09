@@ -1,12 +1,12 @@
 // ============================================================
 // AVNIDEEP SHOP — PUBLIC ORDER TRACKING (mobile number first)
 // ------------------------------------------------------------
-// A customer enters the 10-digit mobile number used at checkout and
-// gets every order placed with that number (latest first), each with
-// its live store status and, when the shipment exists, the courier
-// AWB / ETA / scan timeline.
+// A customer enters ANY ONE of: the 10-digit mobile number used at
+// checkout, the order ID, or the courier AWB. Matching orders come back
+// latest first, each with its live store status and, when the shipment
+// exists, the courier AWB / ETA / scan timeline.
 //
-// An order ID or AWB is OPTIONAL and only narrows the result down.
+// Extra identifiers are OPTIONAL and only narrow the result down.
 // Nothing sensitive is ever returned: no name, address, pincode or
 // the phone number itself.
 //
@@ -134,8 +134,10 @@ async function refreshFromAdmin(env, awb) {
 const PHONE_SQL = "substr(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(IFNULL(o.phone,''),' ',''),'-',''),'+',''),'(',''),')',''), -10)";
 
 async function loadOrders(env, { phone, orderId, awb }) {
-  const clauses = [PHONE_SQL + " = ?"];
-  const params = [phone];
+  // Any ONE identifier is enough; extra ones only narrow the result.
+  const clauses = [];
+  const params = [];
+  if (phone) { clauses.push(PHONE_SQL + " = ?"); params.push(phone); }
   if (orderId) { clauses.push("o.order_id = ? COLLATE NOCASE"); params.push(orderId); }
   if (awb) { clauses.push("s.awb = ? COLLATE NOCASE"); params.push(awb); }
 
@@ -156,10 +158,13 @@ async function loadOrders(env, { phone, orderId, awb }) {
     // status still lives in `orders`, so fall back to a shipment-less lookup.
     // An AWB filter cannot be honoured without those tables, so return nothing
     // rather than a wrong order.
-    if (awb) return [];
-    const plainClauses = [PHONE_SQL + " = ?"];
-    const plainParams = [phone];
+    const plainClauses = [];
+    const plainParams = [];
+    if (phone) { plainClauses.push(PHONE_SQL + " = ?"); plainParams.push(phone); }
     if (orderId) { plainClauses.push("o.order_id = ? COLLATE NOCASE"); plainParams.push(orderId); }
+    // Without the Ekart tables an AWB cannot be matched, so fail only when it
+    // was the sole identifier we were given.
+    if (!plainClauses.length) return [];
     const simple = await env.DB.prepare(
       "SELECT o.order_id, o.phone, o.status, o.created_at, o.payment_method, o.product, o.amount, " +
       "NULL AS shipment_id, NULL AS awb, '' AS shipment_status, '' AS latest_status, '' AS latest_event, " +
@@ -229,16 +234,18 @@ export async function onRequestPost({ request, env }) {
   const awb = String(body?.awb || "").trim().toUpperCase().slice(0, 40);
   const phone = normalizePhone(body?.phone);
 
-  if (!/^[6-9]\d{9}$/.test(phone)) {
-    return json({ ok: false, error: "Enter the valid 10-digit mobile number used at checkout." }, 400);
-  }
-  // A phone number alone is NOT a secret: it would let anyone enumerate a
-  // customer's orders by walking the number space. Require a per-order secret
-  // (order ID or courier AWB) as the second factor.
-  if (!orderId && !awb) {
+  const phoneRaw = String(body?.phone || "").trim();
+  const validPhone = /^[6-9][0-9]{9}$/.test(phone);
+
+  // One identifier is enough to open the order: the mobile number used at
+  // checkout, the order ID, or the courier AWB.
+  if (!validPhone && !orderId && !awb) {
+    if (phoneRaw) {
+      return json({ ok: false, error: "Enter the valid 10-digit mobile number used at checkout." }, 400);
+    }
     return json({
       ok: false,
-      error: "Enter your order ID (or AWB tracking number) along with the mobile number used at checkout.",
+      error: "Enter your mobile number, order ID, or AWB tracking number to track your order.",
     }, 400);
   }
   if (orderId && !/^[A-Za-z0-9_-]{4,80}$/.test(orderId)) {
@@ -250,7 +257,7 @@ export async function onRequestPost({ request, env }) {
 
   let orders;
   try {
-    orders = await loadOrders(env, { phone, orderId, awb });
+    orders = await loadOrders(env, { phone: validPhone ? phone : "", orderId, awb });
   } catch (e) {
     return json({ ok: false, error: "Tracking is temporarily unavailable" }, 503);
   }
@@ -258,7 +265,7 @@ export async function onRequestPost({ request, env }) {
   if (!orders.length) {
     // One generic message: it must not reveal whether the number exists or
     // whether the order ID was the part that did not match.
-    return json({ ok: false, error: "No order found for that mobile number and order ID / AWB. Please check both and try again." }, 404);
+    return json({ ok: false, error: "No order found for those details. Please check the mobile number, order ID or AWB and try again." }, 404);
   }
 
   // Ask Ekart for a fresh scan at most once per request, and only for the

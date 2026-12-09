@@ -28,6 +28,26 @@ const jsonHeaders = (env) => ({
   "Cache-Control": "no-store, no-cache, must-revalidate",
 });
 
+function allowedOrderHosts(env) {
+  const hosts = ["avnideepayurveda.in"];
+  try {
+    if (env.ALLOWED_ORIGIN) hosts.push(new URL(env.ALLOWED_ORIGIN).hostname.toLowerCase());
+  } catch (e) {}
+  if (env.ALLOW_STAGING === "1") {
+    hosts.push("avnideep-shilajit-new.pages.dev", "localhost", "127.0.0.1");
+  }
+  return [...new Set(hosts.filter(Boolean))];
+}
+
+function orderOriginAllowed(origin, env) {
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return allowedOrderHosts(env).some((allowed) => host === allowed || host.endsWith("." + allowed));
+  } catch (e) {
+    return false;
+  }
+}
+
 // Timeout wrapper for external calls (prevents hung requests)
 async function withTimeout(promise, ms = 5000, name = "request") {
   return Promise.race([
@@ -163,6 +183,42 @@ function familyFromText(ref) {
 function packFromText(ref) {
   const pm = String(ref || "").match(/pack\s*of\s*(\d)/i);
   return pm ? Math.min(Math.max(parseInt(pm[1], 10), 1), 3) : 1;
+}
+
+// Catalogue IDs are lowercase in meta-catalog-feed.csv, so CAPI content_ids
+// must use the same case to match catalog items.
+const SKU_PREFIX = { shilajit: "avn-6pro", oil: "avn-oil", hair: "avn-hair", balm: "avn-balm" };
+
+function skuForItem(item) {
+  const family = item && SKU_PREFIX[item.family] ? item.family : (familyFromText(item && item.id) || "shilajit");
+  const pack = Math.min(Math.max(parseInt(item && item.pack, 10) || 1, 1), 3);
+  return SKU_PREFIX[family] + "-00" + pack;
+}
+
+export function productDataForOrder(order) {
+  const product = String((order && order.product) || "Avnideep 6Pro Vitality Shilajit Capsules");
+  let items = [];
+  try {
+    const snap = JSON.parse((order && order.pricing_snapshot) || "{}");
+    if (Array.isArray(snap.items)) items = snap.items;
+  } catch (e) {}
+  if (!items.length) {
+    const family = familyFromText(product);
+    items = family ? [{ family, pack: packFromText(product), qty: 1 }] : [{ family: "shilajit", pack: 1, qty: 1 }];
+  }
+  const contents = items.map((item) => {
+    const qty = Math.max(1, Math.min(99, parseInt(item && item.qty, 10) || 1));
+    return { id: skuForItem(item), quantity: qty };
+  });
+  const numItems = contents.reduce((sum, item) => sum + item.quantity, 0);
+  const value = Number(order && order.amount) || 0;
+  contents.forEach((item) => { item.item_price = value / Math.max(1, numItems); });
+  return {
+    contentName: product,
+    contentIds: contents.map((item) => item.id),
+    numItems,
+    contents
+  };
 }
 
 function getProductPrice(ref, body) {
@@ -1011,17 +1067,23 @@ async function sendFacebookCAPI(order, env, eventName = 'Purchase', requestUa = 
       orderId: order.order_id
     });
 
+    const productData = productDataForOrder(order);
     const customData = buildCustomData({
       value: order.amount,
       currency: 'INR',
       orderId: order.order_id,
-      contentName: 'AVN-6PRO-001'
+      contentName: productData.contentName,
+      contentType: 'product',
+      contentIds: productData.contentIds,
+      numItems: productData.numItems,
+      contents: productData.contents,
+      paymentMethod: order.payment_method,
+      status: order.status
     });
 
-    const rawLogUserData = { ph: userData.ph ? userData.ph.substring(0,8)+"..." : null, em: userData.em ? userData.em.substring(0,8)+"..." : null, fn: userData.fn ? "[HASHED]" : null, ln: userData.ln ? "[HASHED]" : null, external_id: userData.external_id ? userData.external_id.substring(0,8)+"..." : null, client_ip_address: userData.client_ip_address, fbp: userData.fbp, fbc: userData.fbc };
-      const resolvedEventId = eventIdOverride || String(order.order_id || "");
-      console.log(`[CAPILOG] SERVER CAPI PAYLOAD: eventName=${eventName} eventId=${resolvedEventId} userData=${JSON.stringify(rawLogUserData)} customData=${JSON.stringify(customData)}`);
-      const result = await sendCAPIEvent({
+    const resolvedEventId = eventIdOverride || String(order.order_id || "");
+    console.log(`[CAPILOG] SERVER CAPI: eventName=${eventName} eventId=${resolvedEventId} content_ids=${productData.contentIds.join(',')}`);
+    const result = await sendCAPIEvent({
       env,
       eventName: eventName,
       eventId: resolvedEventId,
@@ -1091,7 +1153,7 @@ async function canSendPurchaseCAPI(orderId, env) {
 async function markPurchaseCAPISent(orderId, env) {
   try {
     const markResult = await env.DB.prepare(
-      'UPDATE orders SET purchase_capi_sent = 1 WHERE order_id = ?'
+      'UPDATE orders SET purchase_capi_sent = 1 WHERE order_id = ? AND (purchase_capi_sent IS NULL OR purchase_capi_sent = 0)'
     ).bind(orderId).run();
     console.log('CAPI_PURCHASE_MARKED_SENT', { order_id: orderId, changes: markResult?.meta?.changes });
   } catch (err) {
@@ -1120,23 +1182,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
   // ============================================================
   // CSRF/ORIGIN CHECK - Prevent external form submissions
   // ============================================================
-  try {
-    const origin = request.headers.get("Origin") || request.headers.get("Referer") || "";
-    const allowedHosts = ["avnideepayurveda.in", "avnideep-shilajit-new.pages.dev", "localhost", "127.0.0.1"];
-    if (origin) {
-      const originHost = new URL(origin).hostname.toLowerCase();
-      const allowed = allowedHosts.some(h => originHost === h || originHost.endsWith("." + h));
-      if (!allowed) {
-        console.warn("CSRF_BLOCKED", { origin, ip });
-        return new Response(
-          JSON.stringify({ ok: false, error: "Access denied" }),
-          { status: 403, headers: jsonHeaders(env) }
-        );
-      }
-    }
-  } catch (e) {
-    // If origin parsing fails, allow request to proceed
-    console.warn("ORIGIN_CHECK_FAILED", String(e));
+  const origin = request.headers.get("Origin") || request.headers.get("Referer") || "";
+  if (!origin || !orderOriginAllowed(origin, env)) {
+    console.warn("CSRF_BLOCKED", { origin, ip });
+    return new Response(
+      JSON.stringify({ ok: false, error: "Access denied" }),
+      { status: 403, headers: jsonHeaders(env) }
+    );
   }
 
   // ============================================================
@@ -1519,7 +1571,7 @@ console.log('[KV-VERIFY] order write', { key: rateKey, type: 'rate_limit' });
       // prepaid/advance -> PATCH /api/order autoConfirm from thank-you.html.
       // Form submit always reports InitiateCheckout (funnel step), all methods.
       capiPromise = (async () => {
-        await sendFacebookCAPI(order, env, 'InitiateCheckout', request.headers.get('User-Agent') || '', order.ic_event_id || '');
+        if (!order.ic_event_id) await sendFacebookCAPI(order, env, 'InitiateCheckout', request.headers.get('User-Agent') || '', order.ic_event_id || ''); // the checkout page already relayed this exact event_id to CAPI
       })();
     } else if (d1result.note?.includes('duplicate')) {
       // D1 UNIQUE constraint caught duplicate order_id
@@ -1648,17 +1700,22 @@ export async function onRequestGet({ request, env }) {
         return new Response(JSON.stringify({ ok: false, error: "Order storage unavailable" }), { status: 503, headers: jsonHeaders(env) });
       }
       const row = await env.DB.prepare(
-        "SELECT order_id, amount, payment_method, payment_status, status, advance_amount, online_paid_amount, online_due_amount, cod_due, created_at FROM orders WHERE order_id = ? AND phone = ?"
+        "SELECT order_id, amount, product, pricing_snapshot, payment_method, payment_status, status, advance_amount, online_paid_amount, online_due_amount, cod_due, created_at FROM orders WHERE order_id = ? AND phone = ?"
       ).bind(orderId, phone).first();
       if (!row) {
         return new Response(JSON.stringify({ ok: false, error: "Order not found" }), { status: 404, headers: jsonHeaders(env) });
       }
+      const productData = productDataForOrder(row);
       return new Response(
         JSON.stringify({
           ok: true,
           order: {
             orderId: row.order_id,
             amount: Number(row.amount) || 0,
+            product: productData.contentName,
+            contentIds: productData.contentIds,
+            numItems: productData.numItems,
+            contents: productData.contents,
             paymentMethod: row.payment_method || "cod",
             paymentStatus: row.payment_status || "",
             status: row.status || "",
@@ -1714,18 +1771,11 @@ export async function onRequestPatch({ request, env, waitUntil }) {
   try { await ensureOrdersTable(env); } catch (e) { console.warn("PATCH_SCHEMA_FAILED", String(e.message || e).slice(0, 100)); }
 
   // CSRF/origin check (mirror of POST) — blocks cross-site form posts.
-  try {
-    const origin = request.headers.get("Origin") || request.headers.get("Referer") || "";
-    const allowedHosts = ["avnideepayurveda.in", "avnideep-shilajit-new.pages.dev", "localhost", "127.0.0.1"];
-    if (origin) {
-      const originHost = new URL(origin).hostname.toLowerCase();
-      const allowed = allowedHosts.some(h => originHost === h || originHost.endsWith("." + h));
-      if (!allowed) {
-        console.warn("PATCH_CSRF_BLOCKED", { origin });
-        return new Response(JSON.stringify({ ok: false, error: "Access denied" }), { status: 403, headers: jsonH });
-      }
-    }
-  } catch (e) {}
+  const patchOrigin = request.headers.get("Origin") || request.headers.get("Referer") || "";
+  if (!patchOrigin || !orderOriginAllowed(patchOrigin, env)) {
+    console.warn("PATCH_CSRF_BLOCKED", { origin: patchOrigin });
+    return new Response(JSON.stringify({ ok: false, error: "Access denied" }), { status: 403, headers: jsonH });
+  }
   
   try {
     let body;
@@ -1854,10 +1904,20 @@ export async function onRequestPatch({ request, env, waitUntil }) {
       const samePayment = !!razorpayPaymentId && String(row.razorpay_payment_id || "") === razorpayPaymentId;
       const alreadyFinal = ["paid", "partially_paid"].includes(String(row.payment_status || ""));
       if (samePayment && alreadyFinal) {
+        const alreadyProduct = productDataForOrder(row);
         return new Response(
           JSON.stringify({
             ok: true, orderId, alreadyVerified: true,
-            order: { amount: fromPaise(totalPaise), paymentStatus: row.payment_status, onlinePaid: fromPaise(Number(row.online_paid_paise) || expectedPaidPaise), codDue: fromPaise(Number(row.cod_due_paise) || state.codDuePaise) },
+            order: {
+              amount: fromPaise(totalPaise),
+              product: alreadyProduct.contentName,
+              contentIds: alreadyProduct.contentIds,
+              numItems: alreadyProduct.numItems,
+              contents: alreadyProduct.contents,
+              paymentStatus: row.payment_status,
+              onlinePaid: fromPaise(Number(row.online_paid_paise) || expectedPaidPaise),
+              codDue: fromPaise(Number(row.cod_due_paise) || state.codDuePaise)
+            },
           }),
           { status: 200, headers: jsonH }
         );
@@ -1907,8 +1967,23 @@ export async function onRequestPatch({ request, env, waitUntil }) {
         // return its state instead of charging/recording twice.
         const after = await env.DB.prepare("SELECT * FROM orders WHERE order_id = ?").bind(orderId).first();
         if (after && String(after.razorpay_payment_id || "") === razorpayPaymentId) {
+          const afterProduct = productDataForOrder(after);
           return new Response(
-            JSON.stringify({ ok: true, orderId, alreadyVerified: true, order: { amount: Number(after.amount) || 0, paymentStatus: after.payment_status, onlinePaid: Number(after.online_paid_amount) || 0, codDue: Number(after.cod_due) || 0 } }),
+            JSON.stringify({
+              ok: true,
+              orderId,
+              alreadyVerified: true,
+              order: {
+                amount: Number(after.amount) || 0,
+                product: afterProduct.contentName,
+                contentIds: afterProduct.contentIds,
+                numItems: afterProduct.numItems,
+                contents: afterProduct.contents,
+                paymentStatus: after.payment_status,
+                onlinePaid: Number(after.online_paid_amount) || 0,
+                codDue: Number(after.cod_due) || 0
+              }
+            }),
             { status: 200, headers: jsonH }
           );
         }
@@ -1929,6 +2004,7 @@ export async function onRequestPatch({ request, env, waitUntil }) {
         } catch (e) { console.warn("CAPI_PATCH_FAILED", String(e.message || e)); }
       })());
 
+      const verifiedProduct = productDataForOrder(row);
       return new Response(
         JSON.stringify({
           ok: true,
@@ -1936,6 +2012,10 @@ export async function onRequestPatch({ request, env, waitUntil }) {
           message: method === "advance" ? "Advance verified — balance due on delivery" : "Payment verified ✅",
           order: {
             amount: fromPaise(totalPaise),
+            product: verifiedProduct.contentName,
+            contentIds: verifiedProduct.contentIds,
+            numItems: verifiedProduct.numItems,
+            contents: verifiedProduct.contents,
             paymentMethod: row.payment_method,
             paymentStatus: state.paymentStatus,
             onlinePaid: fromPaise(state.onlinePaidPaise),

@@ -45,6 +45,8 @@ export async function onRequest(context) {
     // uploads them: .dev.vars was publicly downloadable, and .git/* must never
     // be reachable.
     /^\/(?:\.dev\.vars(?:\..*)?|\.env(?:\..*)?|\.git(?:\/|$)|\.wrangler(?:\/|$))/i.test(path) ||
+    // Internal audit/runbook markdown must never be downloadable.
+    /^\/META_[A-Za-z0-9_-]*\.md$/i.test(path) ||
     /\.(?:bak|backup|orig|old|save|tmp|zip|ps1|log|before-story-rebuild|perf-backup-[^/]*)$/i.test(path)
   ) {
     return new Response("Not found", {

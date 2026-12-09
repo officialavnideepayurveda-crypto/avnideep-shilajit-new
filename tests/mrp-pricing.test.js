@@ -85,7 +85,7 @@ describe('the shared MRP rule', () => {
   it('admin/DB explicit prices are authoritative for the checkout', () => {
     const w = bootCart();
     w.AVN_ADMIN_PRODUCTS = {
-      oil: { name: 'Pain Relief Oil', sku: 'AVN-OIL-001', price_cod: 249, price_prepaid: 199, price_advance: 230, mrp: 499 },
+      oil: { name: 'Warming Massage Oil', sku: 'AVN-OIL-001', price_cod: 249, price_prepaid: 199, price_advance: 230, mrp: 499 },
     };
     const pack = w.AVN_CHECKOUT.pack('oil', 0);
     expect(pack.cod).toBe(249);

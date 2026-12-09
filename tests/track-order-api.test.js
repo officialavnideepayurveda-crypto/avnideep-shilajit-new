@@ -72,13 +72,29 @@ const secondOrder = {
 };
 
 describe("POST /api/track-order", () => {
-  it("rejects a mobile number on its own - no phone-only enumeration path", async () => {
+  // The owner wants customers to track with just the number they ordered from,
+  // so an order ID is optional. Only order status / courier data comes back —
+  // never the name, address or the phone number itself.
+  it("tracks with the mobile number alone", async () => {
     const { env } = makeEnv({ orders: [baseOrder] });
     const res = await onRequestPost({ request: request({ phone: "9876543210", order_id: "" }), env });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    expect(body.count).toBe(1);
+    expect(body.orders[0].order_id).toBe("AVN-10001");
+    const text = JSON.stringify(body);
+    expect(text).not.toContain("9876543210");
+    expect(text).not.toContain("Test Buyer");
+    expect(text).not.toContain("Janpath");
+  });
+
+  it("rejects a request with no identifier at all", async () => {
+    const { env } = makeEnv({ orders: [baseOrder] });
+    const res = await onRequestPost({ request: request({}), env });
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.ok).toBe(false);
-    expect(body.error).toMatch(/order id/i);
   });
 
   it("tracks with the mobile number plus the order ID", async () => {

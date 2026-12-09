@@ -17,14 +17,15 @@
 <meta property="og:title" content="Track Your Order | Avnideep Ayurveda">
 <meta property="og:description" content="Track your Avnideep Ayurveda order with the mobile number used at checkout and see the latest courier updates.">
 <meta property="og:url" content="https://avnideepayurveda.in/track-order">
-<meta property="og:image" content="https://cdn.avnideepayurveda.in/Avnideep-shilajit/og-image.webp">
+<meta property="og:image" content="https://avnideepayurveda.in/assets/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Avnideep Ayurveda">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Track Your Order | Avnideep Ayurveda">
 <meta name="twitter:description" content="Track your Avnideep Ayurveda order with the mobile number used at checkout and see the latest courier updates.">
-<meta name="twitter:image" content="https://cdn.avnideepayurveda.in/Avnideep-shilajit/og-image.webp">
+<meta name="twitter:image" content="https://avnideepayurveda.in/assets/og-image.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Track Your Order | Avnideep Ayurveda", "description": "Track your Avnideep Ayurveda order with the mobile number used at checkout and see the latest courier updates.", "url": "https://avnideepayurveda.in/track-order", "inLanguage": "hi-IN", "isPartOf": {"@type": "WebSite", "name": "Avnideep Ayurveda Official Store", "url": "https://avnideepayurveda.in/"}, "publisher": {"@type": "Organization", "name": "Avnideep Ayurveda", "url": "https://avnideepayurveda.in/", "logo": "https://cdn.avnideepayurveda.in/product-images/logoyes.png"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://avnideepayurveda.in/"}, {"@type": "ListItem", "position": 2, "name": "Track Your Order", "item": "https://avnideepayurveda.in/track-order"}]}</script>
 <meta name="theme-color" content="#123B2C">
@@ -119,24 +120,24 @@
     <section class="trk-panel">
       <span class="trk-kicker">Order tracking</span>
       <h1>Where is my order?</h1>
-      <p class="lead">Enter the mobile number you used at checkout together with your order ID. That pair is the only way we can open your order, so nobody can look up orders using a phone number alone.</p>
+      <p class="lead">Enter any one of these &mdash; the mobile number you used at checkout, your order ID, or the AWB tracking number &mdash; and we will open the order. Add a second detail only if you want to narrow it down to one order.</p>
       <form id="trackForm" autocomplete="on">
         <div class="trk-field">
           <label for="phone">Mobile number used at checkout</label>
-          <input id="phone" name="phone" type="tel" inputmode="numeric" placeholder="10-digit mobile number" maxlength="15" autocomplete="tel" pattern="[0-9 +-]{10,15}" required>
-          <div class="hint">We match the last 10 digits, so +91 or spaces are fine.</div>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" placeholder="10-digit mobile number" maxlength="15" autocomplete="tel" pattern="[0-9 +-]{10,15}">
+          <div class="hint">We match the last 10 digits, so +91 or spaces are fine. Leave it blank if you are using your order ID.</div>
         </div>
         <details class="trk-details" id="optionalFields" open>
-          <summary>Order ID / AWB (required)</summary>
+          <summary>Order ID / AWB (use either one)</summary>
           <div class="trk-field">
             <label for="orderId">Order ID</label>
-            <input id="orderId" name="order_id" type="text" placeholder="AVN..." maxlength="80" autocomplete="off" required>
-            <div class="hint">You received it on the thank-you page, SMS/WhatsApp or your order email.</div>
+            <input id="orderId" name="order_id" type="text" placeholder="AVN..." maxlength="80" autocomplete="off">
+            <div class="hint">You received it on the thank-you page, SMS/WhatsApp or your order email. Works on its own, no mobile number needed.</div>
           </div>
           <div class="trk-field">
             <label for="awb">AWB / Tracking ID</label>
             <input id="awb" name="awb" type="text" placeholder="Ekart AWB" maxlength="40" autocomplete="off">
-            <div class="hint">Only needed if you want one specific shipment.</div>
+            <div class="hint">Courier tracking number (Ekart). Works on its own too.</div>
           </div>
         </details>
         <button class="trk-btn" id="trackBtn" type="submit">Track my order</button>
@@ -146,7 +147,7 @@
 
     <section class="trk-panel trk-result" id="trackResult" aria-live="polite">
       <div class="trk-empty" id="trackEmpty">
-        Enter your mobile number and order ID to see the status and courier timeline here. We never show your full address or phone number on this page.
+        Enter your mobile number, order ID, or AWB tracking number to see the status and courier timeline here. We never show your full address or phone number on this page.
       </div>
     </section>
   </div>
@@ -162,7 +163,7 @@
       <h4>Shop</h4>
       <ul>
         <li><a href="/shilajit/">6Pro Shilajit Capsules</a></li>
-        <li><a href="/pain-oil/">Pain Relief Oil 60ml</a></li>
+        <li><a href="/pain-oil/">Warming Massage Oil 60ml</a></li>
         <li><a href="/hair-oil/">Herbal Hair Oil 100ml</a></li>
         <li><a href="/herbal-balm/">Herbal Balm 10g</a></li>
       </ul>
@@ -353,8 +354,16 @@
     event.preventDefault();
     const orderId = orderInput.value.trim();
     const awb = awbInput.value.trim().toUpperCase();
-    const phone = phoneInput.value.replace(/\D/g, '').slice(-10);
-    if (!/^[6-9]\d{9}$/.test(phone)) { showError('Enter the valid 10-digit mobile number used at checkout.'); return; }
+    const phoneTyped = phoneInput.value.trim();
+    const phone = phoneTyped.replace(/[^0-9]/g, '').slice(-10);
+    if (!orderId && !awb && !phoneTyped) {
+      showError('Enter your mobile number, order ID, or AWB tracking number to track your order.');
+      return;
+    }
+    if (phoneTyped && !/^[6-9][0-9]{9}$/.test(phone) && !orderId && !awb) {
+      showError('Enter the valid 10-digit mobile number used at checkout.');
+      return;
+    }
     btn.disabled = true;
     btn.textContent = 'Checking...';
     try {

@@ -10,6 +10,8 @@ import {
   verifiedPaymentState,
   DEFAULT_ADVANCE_AMOUNT,
 } from "./_lib/pricing";
+import { sendCAPIEvent, buildUserData, buildCustomData } from "./_capi";
+import { productDataForOrder } from "./order";
 
 const jsonHeaders = {
   "Content-Type": "application/json; charset=utf-8",
@@ -99,6 +101,82 @@ async function sendTelegramNotification(event, env) {
 // ============================================================
 // WEBHOOK HANDLER
 // ============================================================
+// ============================================================
+// META PURCHASE FALLBACK
+// A prepaid/advance buyer can pay and close the tab before the thank-you page
+// confirms the order. The webhook is the only server signal that always
+// arrives, so it must be able to send the Purchase itself - otherwise the sale
+// is stored in D1 but never reaches Meta, and ad optimisation under-counts.
+// Idempotent: purchase_capi_sent is only set after Meta accepts the event
+// (events_received > 0).
+// ============================================================
+async function sendPurchaseFallback(orderRow, env) {
+  if (!orderRow || !env || !env.DB) return;
+  if (!env.META_ACCESS_TOKEN || !env.META_PIXEL_ID) return;
+
+  const orderId = String(orderRow.order_id || "");
+  if (!orderId) return;
+
+  try {
+    const flag = await env.DB.prepare(
+      "SELECT purchase_capi_sent FROM orders WHERE order_id = ?"
+    ).bind(orderId).first();
+    if (!flag || Number(flag.purchase_capi_sent) === 1) return;
+
+    const paymentStatus = String(orderRow.payment_status || "").toLowerCase();
+    const orderStatus = String(orderRow.status || "").toLowerCase();
+    if (["cancelled", "canceled", "refunded", "failed"].includes(orderStatus)) return;
+    if (!["paid", "partially_paid"].includes(paymentStatus)) return;
+
+    const userData = await buildUserData({
+      name: orderRow.name,
+      phone: orderRow.phone,
+      fbp: orderRow.fbp,
+      fbc: orderRow.fbc,
+      ip: orderRow.ip_address && orderRow.ip_address !== "unknown" ? orderRow.ip_address : "",
+      ua: orderRow.user_agent || "",
+      orderId,
+    });
+
+    const productData = productDataForOrder(orderRow);
+    const customData = buildCustomData({
+      value: orderRow.amount,
+      currency: "INR",
+      orderId,
+      contentName: productData.contentName,
+      contentType: "product",
+      contentIds: productData.contentIds,
+      numItems: productData.numItems,
+      contents: productData.contents,
+      paymentMethod: orderRow.payment_method,
+      status: orderRow.status,
+    });
+
+    const result = await sendCAPIEvent({
+      env,
+      eventName: "Purchase",
+      eventId: orderId, // same event_id as the browser Pixel -> Meta dedups
+      userData,
+      customData,
+      eventSourceUrl: orderRow.page_url || "https://avnideepayurveda.in/",
+      actionSource: "website",
+      timeout: 4000,
+      retries: 1,
+    });
+
+    if (result && result.ok && Number(result.events_received) > 0) {
+      await env.DB.prepare(
+        "UPDATE orders SET purchase_capi_sent = 1 WHERE order_id = ? AND (purchase_capi_sent IS NULL OR purchase_capi_sent = 0)"
+      ).bind(orderId).run();
+      console.log("WEBHOOK_PURCHASE_CAPI_SENT", { order_id: orderId });
+    } else {
+      console.warn("WEBHOOK_PURCHASE_CAPI_NOT_ACCEPTED", { order_id: orderId, error: result && result.error });
+    }
+  } catch (err) {
+    console.error("WEBHOOK_PURCHASE_CAPI_FAILED", String(err.message || err));
+  }
+}
+
 export async function onRequestPost({ request, env, waitUntil }) {
   try {
     // Read raw body text
@@ -227,11 +305,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
             ).run();
             const changes = (updRes && updRes.meta && updRes.meta.changes) || 0;
             if (changes === 0) {
+              await sendPurchaseFallback(await env.DB.prepare("SELECT * FROM orders WHERE order_id = ?").bind(row.order_id).first(), env);
               return new Response(
                 JSON.stringify({ ok: true, event: eventName, processed: false, note: "Already recorded" }),
                 { status: 200, headers: jsonHeaders }
               );
             }
+            await sendPurchaseFallback(await env.DB.prepare("SELECT * FROM orders WHERE order_id = ?").bind(row.order_id).first(), env);
           } catch (dbErr) {
             console.error("WEBHOOK_DB_UPDATE_FAILED", String(dbErr.message || dbErr));
             return new Response(
@@ -292,6 +372,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
               new Date().toISOString(),
               order_payload.id
             ).run();
+            const paidRow = await env.DB.prepare(
+              "SELECT * FROM orders WHERE razorpay_order_id = ?"
+            ).bind(order_payload.id).first();
+            await sendPurchaseFallback(paidRow, env);
           } catch (dbErr) {
             console.error("WEBHOOK_DB_UPDATE_FAILED", String(dbErr.message || dbErr));
           }

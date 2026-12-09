@@ -122,7 +122,7 @@ describe('order summary prices each product, not the grand total', () => {
     expect(lines.some((t) => t.includes('₹698'))).toBe(true);   // oil pack of 2 (MRP)
     // the bug: the oil row used to show the ₹2,799 grand total
     expect(lines.some((t) => t.includes('₹3,198'))).toBe(false);
-    expect(lines.some((t) => t.includes('Pain Relief Oil'))).toBe(true);
+    expect(lines.some((t) => t.includes('Warming Massage Oil'))).toBe(true);
     expect(lines.some((t) => t.includes('Shilajit'))).toBe(true);
 
     // The prepaid discount row must not be visible on a COD order (the HTML
@@ -295,7 +295,7 @@ describe('every cart line is priced from its own unit price and quantity', () =>
       url: 'https://avnideepayurveda.in/pain-oil/',
       admin: {
         shilajit: { name: '6Pro Shilajit Capsules', sku: 'AVN-6PRO-001', cod: 1300, prepaid: 1050, mrp: 2500 },
-        oil2: { name: 'Pain Relief Oil', sku: 'AVN-OIL-002', cod: 599, prepaid: 479, mrp: 800 },
+        oil2: { name: 'Warming Massage Oil', sku: 'AVN-OIL-002', cod: 599, prepaid: 479, mrp: 800 },
       },
     });
     await openFromCart(w);

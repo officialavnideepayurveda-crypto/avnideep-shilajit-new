@@ -34,10 +34,10 @@ function boot({ response, query = '' } = {}) {
   return { win: dom.window, sent };
 }
 
-function submit(w, phone) {
+function submit(w, phone, orderId = 'AVN-10001') {
   w.document.getElementById('phone').value = phone;
   var oid = w.document.getElementById('orderId');
-  if (oid) oid.value = 'AVN-10001';
+  if (oid) oid.value = orderId;
   w.document.getElementById('trackForm').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
 }
 
@@ -66,7 +66,7 @@ const orderWithShipment = {
 const orderWithoutShipment = {
   order_id: 'AVN-10002',
   created_at: '2026-10-21T10:00:00.000Z',
-  product: 'Pain Relief Oil 60ml',
+  product: 'Warming Massage Oil 60ml',
   amount: 349,
   payment_method: 'cod',
   status: 'cod_order',
@@ -126,7 +126,7 @@ describe('track-order page', () => {
 
   it('rejects an invalid mobile number before calling the API', async () => {
     const { win, sent } = boot();
-    submit(win, '123');
+    submit(win, '123', '');
     await settle();
 
     expect(sent).toHaveLength(0);

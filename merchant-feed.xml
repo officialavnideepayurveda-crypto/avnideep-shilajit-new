@@ -54,8 +54,8 @@
 
     <item>
       <g:id>avn-oil-001</g:id>
-      <g:title>Avnideep Pain Relief Oil 60ml – Nirgundi, Gandhapura &amp; Kapoor for Knee, Back &amp; Joint Pain</g:title>
-      <g:description>Avnideep Ayurvedic Pain Relief Oil, 60ml. A warming massage oil made with Nirgundi, Gandhapura and Kapoor that is traditionally used for knee, back, shoulder and joint discomfort. Non-greasy, quick absorbing and easy to massage into the skin; for external use only. Regular massage helps loosen stiff muscles after a long day, travel or physical work. Made in an AYUSH-certified and GMP-certified facility with batch-wise lab testing for purity. How to use: apply a small quantity on the affected area and massage gently for 5-10 minutes, two to three times a day. Do not apply on broken skin or near the eyes; keep away from children. Free delivery across India, cash on delivery available. This is an Ayurvedic proprietary product, not a medicine: consult a qualified healthcare professional for persistent or severe pain.</g:description>
+      <g:title>Avnideep Warming Massage Oil 60ml – Nirgundi, Gandhapura &amp; Kapoor Ayurvedic Massage Oil</g:title>
+      <g:description>Avnideep Ayurvedic Warming Massage Oil, 60ml, blended with Nirgundi, Gandhapura and Kapoor in a light sesame oil base. A cosmetic massage oil for everyday self-care: warm a few drops between the palms and massage gently into tired muscles after a long day, travel, household work or a workout. Non-greasy and quick absorbing, so it can be used before or after a bath. For external use only. Made in an AYUSH-certified and GMP-certified facility with batch-wise lab testing for purity. How to use: apply a small quantity and massage gently for 5-10 minutes; repeat two to three times a day if you like. Do not apply on broken, cut or irritated skin, near the eyes, or on children under 12. Free delivery across India, cash on delivery available. This is a cosmetic preparation, not a medicine: it is not intended to diagnose, treat, cure or prevent any disease.</g:description>
       <g:link>https://avnideepayurveda.in/pain-oil/</g:link>
       <g:image_link>https://avnideepayurveda.in/pain-oil/oil-1.png</g:image_link>
       <g:additional_image_link>https://avnideepayurveda.in/pain-oil/gallery/g1.webp</g:additional_image_link>
@@ -65,7 +65,8 @@
       <g:mpn>AVN-OIL-001</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
       <g:condition>new</g:condition>
-      <g:product_type>Health &amp; Beauty &gt; Health Care &gt; Pain Relief</g:product_type>
+      <g:product_type>Health &amp; Beauty &gt; Personal Care &gt; Massage &amp; Relaxation</g:product_type>
+      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Massage &amp; Relaxation</g:google_product_category>
       <g:shipping>
         <g:country>IN</g:country>
         <g:service>Standard Delivery</g:service>

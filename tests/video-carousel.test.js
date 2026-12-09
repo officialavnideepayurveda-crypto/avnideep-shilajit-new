@@ -9,11 +9,10 @@ const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
 
 const PAGES = [
   // duplicate /home page removed — the real homepage is now index.html at the repo root
-  { label: 'home', file: 'index.html' },
-  { label: 'pain-oil', file: 'pain-oil/index.html' },
+  // Home carries the five pain-oil reels plus the shilajit reel.
+  { label: 'home', file: 'index.html', videos: 6 },
+  { label: 'pain-oil', file: 'pain-oil/index.html', videos: 5 },
 ];
-
-const VIDEOS = 5;
 
 function load(file) {
   const html = readFileSync(resolve(ROOT, file), 'utf8');
@@ -47,7 +46,8 @@ function selectedDot(region) {
   return dots.findIndex((dot) => dot.getAttribute('aria-selected') === 'true');
 }
 
-for (const { label, file } of PAGES) {
+for (const { label, file, videos } of PAGES) {
+  const VIDEOS = videos;
   describe(`video carousel — ${label}`, () => {
     it('renders all five reviews as click-to-play facades (no eager iframes)', async () => {
       const { window } = load(file);

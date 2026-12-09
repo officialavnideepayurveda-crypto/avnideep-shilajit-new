@@ -44,7 +44,7 @@
     },
     oil: {
       id: 'oil', sku: 'AVN-OIL-001',
-      name: 'Pain Relief Oil', variant: '60ml',
+      name: 'Warming Massage Oil', variant: '60ml',
       img: 'https://cdn.avnideepayurveda.in/pain-oil/oil-1.png',
     mrp: 349, // COD 349; advance total 320 (₹100 now + ₹220 later); prepaid 299
       explicit: { advance: 320, prepaid: 299 },
@@ -66,14 +66,14 @@
     },
     oil2: {
       id: 'oil2', sku: 'AVN-OIL-002',
-      name: 'Pain Relief Oil', variant: 'Pack of 2',
+      name: 'Warming Massage Oil', variant: 'Pack of 2',
       img: 'https://cdn.avnideepayurveda.in/home/assets/packs/oil-2.png',
     mrp: 698, // COD 698, prepaid 558
       url: '/pain-oil/'
     },
     oil3: {
       id: 'oil3', sku: 'AVN-OIL-003',
-      name: 'Pain Relief Oil', variant: 'Pack of 3',
+      name: 'Warming Massage Oil', variant: 'Pack of 3',
       img: 'https://cdn.avnideepayurveda.in/home/assets/packs/oil-3.png',
     mrp: 1047, // COD 1047, prepaid 838
       url: '/pain-oil/'

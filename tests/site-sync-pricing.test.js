@@ -15,7 +15,7 @@ const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
 
 const PRODUCTS = [
   {
-    id: 'oil', name: 'Pain Relief Oil 60ml', sku: 'AVN-OIL-001',
+    id: 'oil', name: 'Warming Massage Oil 60ml', sku: 'AVN-OIL-001',
     price_cod: 349, price_advance: 320, price_prepaid: 299, mrp: 349,
     in_stock: 1, out_of_stock: false,
   },

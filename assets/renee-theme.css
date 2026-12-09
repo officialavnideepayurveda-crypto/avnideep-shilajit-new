@@ -796,6 +796,7 @@ header{position:static}
 .rx-foot-social a{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;transition:border-color .2s,background .2s;text-decoration:none}
 .rx-foot-social a:hover{border-color:var(--rx-gold);background:rgba(201,162,75,.12)}
 .rx-foot-social svg{width:17px;height:17px;stroke:#C9D2CC;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rx-foot h3,
 .rx-foot h4{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--rx-gold);margin:0 0 14px;font-family:var(--rx-font-b)}
 .rx-foot ul{list-style:none;margin:0;padding:0}
 .rx-foot li{margin:7px 0}

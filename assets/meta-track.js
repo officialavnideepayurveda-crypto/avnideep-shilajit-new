@@ -22,7 +22,11 @@
   var PIXEL = String(cfg.pixel || '1715387275770711');
   var LOAD_DELAY = typeof cfg.loadDelay === 'number' ? cfg.loadDelay : 1200; // kept for API compatibility
   var HOST = (location.hostname || '').toLowerCase();
-  var DISABLED = HOST === 'localhost' || HOST === '127.0.0.1' || HOST === '::1' || HOST === '[::1]';
+  /* Meta must only ever see the production domain. Preview/staging hosts
+     (*.pages.dev, *.replit.dev, localhost, tunnel hosts) were polluting the
+     dataset and showed up in Events Manager as extra domains. */
+  var PRODUCTION_HOSTS = ['avnideepayurveda.in', 'www.avnideepayurveda.in'];
+  var DISABLED = PRODUCTION_HOSTS.indexOf(HOST) === -1;
 
   /* --------------------------------------------------------- state / user */
   var identify = {};          // {name, phone, email} — memory only
@@ -136,6 +140,9 @@
     if (d.value != null) d.value = Number(d.value) || 0;
     if (!d.currency) d.currency = 'INR';
     if (d.content_ids && !Array.isArray(d.content_ids)) d.content_ids = [String(d.content_ids)];
+    // The Meta catalog (and the server Purchase event) use lowercase ids.
+    // Normalise here so cart/PDP callers can keep their display SKUs.
+    if (Array.isArray(d.content_ids)) d.content_ids = d.content_ids.map(function (id) { return String(id).toLowerCase(); });
     if (!d.content_type && d.content_ids) d.content_type = 'product';
     if (d.num_items != null) d.num_items = Number(d.num_items) || 0;
     if (d.contents && !Array.isArray(d.contents)) d.contents = [d.contents];
@@ -210,13 +217,14 @@
       if (orderId && (sessionStorage.getItem(key) || localStorage.getItem(key))) return '';
     } catch (e) {}
 
+    var pp = pageProduct();
     var eventId = opts.eventID || orderId || genId('purch');
     var data = normalize({
       value: value,
       currency: opts.currency || 'INR',
       content_type: opts.content_type || 'product',
-      content_name: opts.content_name || 'AVN-6PRO-001',
-      content_ids: opts.content_ids || (opts.content_name ? [opts.content_name] : ['AVN-6PRO-001']),
+      content_name: opts.content_name || pp.name,
+      content_ids: opts.content_ids || [pp.id],
       order_id: orderId,
       num_items: opts.num_items
     });
@@ -247,6 +255,20 @@
     return isNaN(n) ? undefined : n;
   }
 
+  /* Which product is this page actually selling? AddPaymentInfo and Purchase
+     used to hardcode the Shilajit SKU, so hair-oil / pain-oil / balm checkouts
+     were attributed to Shilajit in Meta. Pages can override by setting
+     window.AVN_PAGE_PRODUCT = { id, name, value }. */
+  function pageProduct() {
+    var override = window.AVN_PAGE_PRODUCT;
+    if (override && override.id) return override;
+    var p = String(location.pathname || '').toLowerCase();
+    if (p.indexOf('hair-oil') >= 0) return { id: 'avn-hair-001', name: 'Avnideep Herbal Hair Oil' };
+    if (p.indexOf('pain-oil') >= 0) return { id: 'avn-oil-001', name: 'Avnideep Warming Massage Oil' };
+    if (p.indexOf('herbal-balm') >= 0) return { id: 'avn-balm-001', name: 'Avnideep Herbal Balm' };
+    return { id: 'avn-6pro-001', name: 'Avnideep 6Pro Vitality Shilajit Capsules' };
+  }
+
   function paymentChanged(value) {
     if (!value) return;
     // The product page's price cards use C/P/A; the checkout radios use the
@@ -257,11 +279,12 @@
     lastPayMethod = value;
     var label = value === 'cod' ? 'Cash on Delivery' : (value === 'advance' ? 'Advance Payment' : 'Prepaid Online');
     var v = numFromPage();
+    var pp = pageProduct();
     track('AddPaymentInfo', {
-      content_name: 'AVN-6PRO-001',
+      content_name: pp.name,
       content_type: 'product',
-      content_ids: ['AVN-6PRO-001'],
-      value: v,
+      content_ids: [pp.id],
+      value: v != null ? v : pp.value,
       currency: 'INR',
       payment_method: label
     }, { dedupKey: 'pay_' + value, once: true });
