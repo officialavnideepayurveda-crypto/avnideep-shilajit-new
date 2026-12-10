@@ -266,10 +266,6 @@ describe('every cart line is priced from its own unit price and quantity', () =>
     const { w, calls } = bootPage(OIL_PAGE, OIL_APP, {
       url: 'https://avnideepayurveda.in/pain-oil/',
     });
-    // PDP default is now Pack 2; explicitly pick Single so this test
-    // isolates the quantity-selector behaviour (qty 2 x single = 698).
-    w.document.querySelector('#apSize .ap-size[data-pack="0"]').click();
-    await settle(100);
     w.document.getElementById('apQtyVal').textContent = '2';
     w.openOrderPopup();
     await settle(200);

@@ -35,15 +35,14 @@ function payCfg(over = {}) {
 
 const PAGES = [
   {
-    // PDP default pack is Pack 2 (data-pack=1) since the CRO change.
     name: 'pain oil', html: 'pain-oil/index.html', app: 'pain-oil/app-oil.v3.js',
     url: 'https://avnideepayurveda.in/pain-oil/',
-    mrp: 698, cod: 698, adv: 698, pre: 558, pack: 'oil',
+    mrp: 349, cod: 349, adv: 320, pre: 299, pack: 'oil',
   },
   {
     name: 'shilajit', html: 'shilajit/index.html', app: 'shilajit/app-shilajit.v3.js',
     url: 'https://avnideepayurveda.in/shilajit/',
-    mrp: 2500, cod: 2500, adv: 2500, pre: 2000, pack: 'shilajit',
+    mrp: 1250, cod: 1250, adv: 1200, pre: 1000, pack: 'shilajit',
   },
   {
     name: 'hair oil', html: 'hair-oil/index.html', app: 'hair-oil/app-hairoil.v3.js',

@@ -128,45 +128,45 @@ describe('Pain Oil pricing: COD ₹349 / advance ₹320 / prepaid ₹299', () =>
     PACKS.forEach((p, i) => expect(w.AVN_CHECKOUT.pack('oil', i)).toMatchObject(p));
   });
 
-  it('the PDP and checkout both open on Prepaid ₹558 (Pack 2 default)', async () => {
+  it('the PDP and checkout both open on Prepaid ₹299', async () => {
     const { w } = bootPage();
     await settle(300);
-    // The top selector is a price preview (Prepaid by default, Pack 2 quantity).
+    // The top selector is a price preview (Prepaid by default).
     expect(w.document.querySelector('.ap-pack[data-pay].on').getAttribute('data-pay')).toBe('P');
-    expect(w.document.querySelector('.ap-price b').textContent).toBe('₹558');
-    expect(w.document.querySelector('.ap-price s').textContent).toBe('₹698');
-    expect(w.document.querySelector('.ap-sub').textContent).toContain('Prepaid ₹558');
-    // The checkout opens on the prepaid default: ₹558, nothing due on delivery.
+    expect(w.document.querySelector('.ap-price b').textContent).toBe('₹299');
+    expect(w.document.querySelector('.ap-price s').textContent).toBe('₹349');
+    expect(w.document.querySelector('.ap-sub').textContent).toContain('Prepaid ₹299');
+    // The checkout opens on the prepaid default: ₹299, nothing due on delivery.
     expect(w.document.querySelector('input[name="paymentMethod"]:checked').value).toBe('prepaid');
-    expect(w.document.querySelector('.pay-card[data-pay-card="cod"] .pay-amt').textContent).toBe('₹698');
-    expect(w.document.querySelector('.pay-card[data-pay-card="advance"] .pay-amt').textContent).toBe('₹698');
-    expect(w.document.querySelector('.pay-card[data-pay-card="prepaid"] .pay-amt').textContent).toBe('₹558');
-    expect(txt(w, 'sTot')).toBe('₹558');
-    expect(txt(w, 'oBtn')).toContain('₹558');
+    expect(w.document.querySelector('.pay-card[data-pay-card="cod"] .pay-amt').textContent).toBe('₹349');
+    expect(w.document.querySelector('.pay-card[data-pay-card="advance"] .pay-amt').textContent).toBe('₹320');
+    expect(w.document.querySelector('.pay-card[data-pay-card="prepaid"] .pay-amt').textContent).toBe('₹299');
+    expect(txt(w, 'sTot')).toBe('₹299');
+    expect(txt(w, 'oBtn')).toContain('₹299');
   });
 
-  it('the three checkout options repaint the summary and split (COD 698 / advance 698 / prepaid 558)', async () => {
+  it('the three checkout options repaint the summary and split (COD 349 / advance 320 / prepaid 299)', async () => {
     const { w } = bootPage();
     await settle(300);
 
     await selectPay(w, 'cod');
     expect(w.document.querySelector('input[name="paymentMethod"]:checked').value).toBe('cod');
-    expect(txt(w, 'sAmt')).toBe('₹698');
-    expect(txt(w, 'sTot')).toBe('₹698');
+    expect(txt(w, 'sAmt')).toBe('₹349');
+    expect(txt(w, 'sTot')).toBe('₹349');
     expect(advanceRows(w).length).toBe(1); // one "Pay on delivery" row
-    expect(txt(w, 'oBtn')).toContain('₹698');
+    expect(txt(w, 'oBtn')).toContain('₹349');
 
     await selectPay(w, 'advance');
-    expect(txt(w, 'sTot')).toBe('₹698');
+    expect(txt(w, 'sTot')).toBe('₹320');
     const adv = advanceRows(w);
     expect(adv.some((t) => t.includes('₹100'))).toBe(true);
-    expect(adv.some((t) => t.includes('₹598'))).toBe(true);
+    expect(adv.some((t) => t.includes('₹220'))).toBe(true);
     expect(txt(w, 'oBtn')).toContain('₹100');
 
     await selectPay(w, 'prepaid');
-    expect(txt(w, 'sTot')).toBe('₹558');
+    expect(txt(w, 'sTot')).toBe('₹299');
     expect(advanceRows(w).length).toBe(0);
-    expect(txt(w, 'oBtn')).toContain('₹558');
+    expect(txt(w, 'oBtn')).toContain('₹299');
   });
 
   it('single-pack default (Prepaid): total ₹299, full ₹299 online, order saved 299', async () => {
