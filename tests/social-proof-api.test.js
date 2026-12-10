@@ -12,7 +12,7 @@ function hoursAgo(h) {
 }
 
 function makeEnv(rows) {
-  const DEAD = ['cancelled', 'canceled', 'refunded', 'failed'];
+  const DEAD = ['cancelled', 'canceled', 'refunded', 'failed', 'advance_pending'];
   const live = rows.filter((r) => !DEAD.includes(String(r.status || '').toLowerCase()));
   const DB = {
     prepare: (sql) => ({
@@ -22,7 +22,7 @@ function makeEnv(rows) {
           const cutoff = hoursAgo(days * 24);
           return { c: live.filter((r) => r.created_at >= cutoff).length };
         }
-        if (sql.includes('ORDER BY created_at DESC')) {
+        if (sql.includes('ORDER BY') && sql.includes('LIMIT 1')) {
           const sorted = [...live].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
           return sorted[0] || null;
         }
@@ -49,6 +49,7 @@ describe('GET /api/social-proof', () => {
       { product: '6Pro Shilajit Capsules', status: 'cancelled', created_at: hoursAgo(1) },
       { product: 'Herbal Balm', status: 'refunded', created_at: hoursAgo(5) },
       { product: '6Pro Shilajit Capsules', status: 'failed', created_at: hoursAgo(3) },
+      { product: '6Pro Shilajit Capsules', status: 'advance_pending', created_at: hoursAgo(1) },
     ]);
     const res = await onRequestGet({ request: getReq(), env });
     const data = await res.json();

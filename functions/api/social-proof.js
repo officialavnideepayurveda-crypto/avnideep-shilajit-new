@@ -28,16 +28,19 @@ export async function onRequestGet({ request, env }) {
   if (!env?.DB) return new Response(JSON.stringify(empty), { headers });
 
   try {
-    const live = "status NOT IN ('cancelled','canceled','refunded','failed')";
+    // datetime() normalizes mixed stored formats ('YYYY-MM-DD HH:MM:SS'
+    // and ISO 'T...Z'), otherwise string comparison miscounts recency.
+    // advance_pending is excluded: payment not completed = not an order yet.
+    const live = "status NOT IN ('cancelled','canceled','refunded','failed','advance_pending')";
     const [c24, c7, last] = await Promise.all([
       env.DB.prepare(
-        `SELECT COUNT(*) AS c FROM orders WHERE ${live} AND created_at >= datetime('now','-24 hours')`
+        `SELECT COUNT(*) AS c FROM orders WHERE ${live} AND datetime(created_at) >= datetime('now','-24 hours')`
       ).first(),
       env.DB.prepare(
-        `SELECT COUNT(*) AS c FROM orders WHERE ${live} AND created_at >= datetime('now','-7 days')`
+        `SELECT COUNT(*) AS c FROM orders WHERE ${live} AND datetime(created_at) >= datetime('now','-7 days')`
       ).first(),
       env.DB.prepare(
-        `SELECT product, created_at FROM orders WHERE ${live} ORDER BY created_at DESC LIMIT 1`
+        `SELECT product, created_at FROM orders WHERE ${live} ORDER BY datetime(created_at) DESC LIMIT 1`
       ).first(),
     ]);
 
