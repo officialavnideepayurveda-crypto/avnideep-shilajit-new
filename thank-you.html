@@ -297,6 +297,30 @@
 
 
 
+    <!-- Review form (shown only after the server confirms a Shilajit/Pain Oil order) -->
+    <div class="card" id="avdReviewCard" style="display:none">
+      <div class="avd-reviews" data-avd-reviews data-product="">
+        <style>.avd-reviews{margin-top:4px}.avd-reviews-title{font-size:17px;color:#0E3B2E;margin:0 0 8px}.avd-reviews-summary{font-size:13px;color:#0E3B2E;font-weight:700;margin:0 0 10px}.avd-review-card{border:1px solid #E7EFEA;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#FBFDFC}.avd-review-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:5px}.avd-review-stars{color:#E8A317;font-size:15px;letter-spacing:1px}.avd-review-who{font-weight:700;font-size:13.5px;color:#12362A}.avd-review-date{font-size:12px;color:#8592A0;margin-left:auto}.avd-review-text{font-size:14px;line-height:1.55;color:#334155;margin:0}.avd-review-form{margin-top:14px;display:grid;gap:10px}.avd-stars{display:flex;gap:4px}.avd-stars button{background:none;border:0;padding:2px;font-size:28px;line-height:1;color:#D9C7A5;cursor:pointer}.avd-stars button:focus-visible{outline:2px solid #0E3B2E;outline-offset:1px}.avd-stars button.on{color:#E8A317}.avd-review-form input[type="text"],.avd-review-form textarea{width:100%;box-sizing:border-box;border:1px solid #D8E2DC;border-radius:10px;padding:11px 12px;font-size:14px;font-family:inherit;background:#fff;color:#12362A}.avd-review-form textarea{resize:vertical;min-height:72px}.avd-hp{position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;opacity:0}.avd-review-form button[type="submit"]{justify-self:start;background:#12362A;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer}.avd-review-form button[type="submit"]:disabled{opacity:.6}.avd-review-msg{font-size:13px;min-height:18px;margin:0}.avd-review-msg.ok{color:#047857}.avd-review-msg.err{color:#B42318}</style>
+        <h3 class="avd-reviews-title">Product kaisa laga? Apna review likhein</h3>
+        <div class="avd-reviews-list" data-avd-list></div>
+        <form class="avd-review-form" data-avd-form novalidate>
+          <div class="avd-stars" role="radiogroup" aria-label="Rating chunein">
+            <button type="button" data-avd-star="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+            <button type="button" data-avd-star="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+            <button type="button" data-avd-star="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+            <button type="button" data-avd-star="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+            <button type="button" data-avd-star="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+          </div>
+          <input type="text" name="reviewer_name" required maxlength="40" placeholder="Aapka naam *" autocomplete="name">
+          <input type="text" name="city" maxlength="40" placeholder="Shehar (optional)" autocomplete="address-level2">
+          <textarea name="review_text" required minlength="10" maxlength="1000" rows="3" placeholder="Apna experience likhein... *"></textarea>
+          <input type="text" name="website" class="avd-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit">Review Bhejein</button>
+          <p class="avd-review-msg" data-avd-msg role="status"></p>
+        </form>
+      </div>
+    </div>
+
     <!-- Delivery Note -->
 
     <div class="delivery-note">
@@ -829,6 +853,27 @@
           // as a Purchase. This is the single place the page fires it.
           shouldTrackPurchase = purchaseEligible();
           if (shouldTrackPurchase) trackFacebookPurchase();
+          // Review widget: show only for a confirmed Shilajit/Pain Oil order.
+          try {
+            var _rt = String((verifiedOrder && (verifiedOrder.product || verifiedOrder.productName)) || name || '').toLowerCase();
+            var _pk = (_rt.indexOf('hair') >= 0 || _rt.indexOf('balm') >= 0) ? '' :
+                      _rt.indexOf('oil') >= 0 ? 'pain_oil' :
+                      _rt.indexOf('shilajit') >= 0 ? 'shilajit' : '';
+            if (_pk && window.AvdReviewsInit) {
+              var _rw = document.querySelector('[data-avd-reviews]');
+              var _card = document.getElementById('avdReviewCard');
+              if (_rw && _card) {
+                _rw.setAttribute('data-product', _pk);
+                _card.style.display = '';
+                var _nmInput = _rw.querySelector('input[name="reviewer_name"]');
+                if (_nmInput && !_nmInput.value) {
+                  var _custName = String(name || (verifiedOrder && verifiedOrder.name) || '').trim();
+                  if (_custName) _nmInput.value = _custName.slice(0, 40);
+                }
+                window.AvdReviewsInit(_rw);
+              }
+            }
+          } catch (e) {}
           setTimeout(showPage, 200);
         });
     }
@@ -873,6 +918,7 @@
   })();
 
   </script>
+  <script src="/assets/reviews.js?v=1" defer></script>
 
 </body>
 

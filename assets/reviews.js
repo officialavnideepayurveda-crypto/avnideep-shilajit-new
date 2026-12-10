@@ -30,6 +30,8 @@
   }
 
   function initWidget(root) {
+    if (!root || root.dataset.avdInit) return;
+    root.dataset.avdInit = '1';
     var product = root.getAttribute('data-product') || '';
     var listEl = root.querySelector('[data-avd-list]');
     var form = root.querySelector('[data-avd-form]');
@@ -147,8 +149,14 @@
     });
   }
 
+  // Late init for pages (e.g. thank-you) that only learn the product
+  // after the server confirms the order.
+  window.AvdReviewsInit = initWidget;
+
   function boot() {
-    document.querySelectorAll('[data-avd-reviews]').forEach(initWidget);
+    document.querySelectorAll('[data-avd-reviews]').forEach(function (r) {
+      if (r.getAttribute('data-product')) initWidget(r);
+    });
   }
 
   if (document.readyState === 'loading') {
