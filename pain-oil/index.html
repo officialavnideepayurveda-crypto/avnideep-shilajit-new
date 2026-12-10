@@ -962,6 +962,27 @@ try {
 <div class="rv" aria-hidden="true"><span class="tav">P</span><span class="stars">★★★★☆</span><br><b>Pooja Nair, Kochi</b> <small>✓ Verified</small><br>“Wrist aur forearm ki malish me use kiya. Bottle chhoti hai par roz lagane par bhi 1 mahina chal gayi.”</div>
 </div></div>
 </div>
+<div class="avd-reviews" data-avd-reviews data-product="pain_oil">
+<style>.avd-reviews{margin-top:18px;border-top:1px solid #E7EFEA;padding-top:16px}.avd-reviews-title{font-size:17px;color:#0E3B2E;margin:0 0 8px}.avd-reviews-summary{font-size:13px;color:#0E3B2E;font-weight:700;margin:0 0 10px}.avd-review-card{border:1px solid #E7EFEA;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#FBFDFC}.avd-review-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:5px}.avd-review-stars{color:#E8A317;font-size:15px;letter-spacing:1px}.avd-review-who{font-weight:700;font-size:13.5px;color:#12362A}.avd-review-date{font-size:12px;color:#8592A0;margin-left:auto}.avd-review-text{font-size:14px;line-height:1.55;color:#334155;margin:0}.avd-review-form{margin-top:14px;display:grid;gap:10px}.avd-stars{display:flex;gap:4px}.avd-stars button{background:none;border:0;padding:2px;font-size:28px;line-height:1;color:#D9C7A5;cursor:pointer}.avd-stars button:focus-visible{outline:2px solid #0E3B2E;outline-offset:1px}.avd-stars button.on{color:#E8A317}.avd-review-form input[type="text"],.avd-review-form textarea{width:100%;box-sizing:border-box;border:1px solid #D8E2DC;border-radius:10px;padding:11px 12px;font-size:14px;font-family:inherit;background:#fff;color:#12362A}.avd-review-form textarea{resize:vertical;min-height:72px}.avd-hp{position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;opacity:0}.avd-review-form button[type="submit"]{justify-self:start;background:#12362A;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer}.avd-review-form button[type="submit"]:disabled{opacity:.6}.avd-review-msg{font-size:13px;min-height:18px;margin:0}.avd-review-msg.ok{color:#047857}.avd-review-msg.err{color:#B42318}.avd-review-note{font-size:12px;color:#8592A0;margin:0}</style>
+<h3 class="avd-reviews-title">Apna review likhein</h3>
+<div class="avd-reviews-list" data-avd-list></div>
+<form class="avd-review-form" data-avd-form novalidate>
+<div class="avd-stars" role="radiogroup" aria-label="Rating chunein">
+<button type="button" data-avd-star="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+<button type="button" data-avd-star="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+<button type="button" data-avd-star="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+<button type="button" data-avd-star="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+<button type="button" data-avd-star="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+</div>
+<input type="text" name="reviewer_name" required maxlength="40" placeholder="Aapka naam *" autocomplete="name">
+<input type="text" name="city" maxlength="40" placeholder="Shehar (optional)" autocomplete="address-level2">
+<textarea name="review_text" required minlength="10" maxlength="1000" rows="3" placeholder="Apna experience likhein... *"></textarea>
+<input type="text" name="website" class="avd-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Review Bhejein</button>
+<p class="avd-review-msg" data-avd-msg role="status"></p>
+<p class="avd-review-note">Review admin approval ke baad site par dikhega.</p>
+</form>
+</div>
 </section>
 
   <section class="faq">
@@ -3109,6 +3130,7 @@ footer.site-foot .wrap{padding:0 16px;font-size:13.5px}
 <script src="/assets/gcr-optin.js?v=2" defer></script>
 <script src="/assets/auth.js?v=1" defer></script>
 <script src="/assets/site-sync.js?v=5" defer></script>
+<script src="/assets/reviews.js?v=1" defer></script>
 <script>
 /* YouTube click-to-play facade — Error-153 safe, faster page load */
 function vfacPlay(btn){
