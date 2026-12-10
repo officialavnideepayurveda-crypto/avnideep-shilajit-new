@@ -67,19 +67,30 @@ export async function onRequest(context) {
   url.searchParams.delete("fbclid");
   url.searchParams.delete("gclid");
 
+  // Deploy-scoped cache key: a new deployment gets a fresh key, so updated
+  // HTML goes live immediately instead of serving a stale cached copy.
+  try {
+    const sha = String(env?.CF_PAGES_COMMIT_SHA || env?.CF_PAGES_COMMIT_REF || "").slice(0, 12);
+    if (sha) url.searchParams.set("__deploy", sha);
+  } catch (e) {}
+
   const cacheKey = new Request(url.toString(), { method: "GET" });
   const cache = caches.default;
 
-  // Serve from edge cache if present
+  // Serve from edge cache if present and fresh (Age check: cached entries
+  // older than the 10-minute TTL fall through to origin and are re-put).
   const cached = await cache.match(cacheKey);
   if (cached) {
-    const res = new Response(cached.body, {
-      status: cached.status,
-      statusText: cached.statusText,
-      headers: cached.headers,
-    });
-    res.headers.set("X-Cache", "HIT");
-    return res;
+    const age = parseInt(cached.headers.get("Age") || "0", 10) || 0;
+    if (age <= 600) {
+      const res = new Response(cached.body, {
+        status: cached.status,
+        statusText: cached.statusText,
+        headers: cached.headers,
+      });
+      res.headers.set("X-Cache", "HIT");
+      return res;
+    }
   }
 
   // Not cached — let the request continue to origin
