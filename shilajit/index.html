@@ -2656,48 +2656,8 @@ if('serviceWorker' in navigator){
   #orderPopup .oh-trust{padding:5px !important}
 }
 </style>
-<div class="sp-notif" id="spNotif" role="status" aria-live="polite">
-<button class="sp-notif-close" id="spClose" aria-label="Close">×</button>
-<img class="sp-notif-img" id="spImg" src="https://cdn.avnideepayurveda.in/Avnideep-shilajit/shilajit%20for%20web.jpg" width="36" height="36" alt="Avnideep 6Pro Shilajit Capsules" loading="lazy" decoding="async">
-<div class="sp-notif-body">
-<div class="sp-notif-name" id="spName"><span class="city" id="spCity"></span></div>
-<div class="sp-notif-msg" id="spMsg">ne abhi-abhi <strong>6Pro Shilajit</strong> order kiya</div>
-<span class="sp-notif-time" id="spTime"></span>
-</div>
-</div>
-<script>
-/* Social-proof popup — shilajit orders (shown on the shilajit page only) */
-(function(){
-"use strict";
-var notif=document.getElementById('spNotif'),img=document.getElementById('spImg'),nameEl=document.getElementById('spName'),cityEl=document.getElementById('spCity'),msgEl=document.getElementById('spMsg'),timeEl=document.getElementById('spTime'),closeBtn=document.getElementById('spClose');
-if(!notif||!nameEl||!img||!cityEl||!timeEl)return;
-var names=['Rahul S.','Amit K.','Vikram P.','Sandeep R.','Manish T.','Pankaj V.','Deepak M.','Sunil G.','Rajesh Y.','Nitin B.','Ankur D.','Vijay C.','Ravi H.','Gaurav L.','Arun W.','Sachin N.','Mukesh F.','Pradeep J.','Akash Q.','Rohit Z.'];
-var cities=['Delhi','Mumbai','Lucknow','Patna','Jaipur','Pune','Ahmedabad','Indore','Bhopal','Varanasi','Agra','Nagpur','Thane','Kanpur','Noida','Ghaziabad','Faridabad','Gurugram','Ranchi','Jhansi'];
-var messages=['ne abhi-abhi <strong>6Pro Vitality Shilajit</strong> order kiya','ne <strong>COD</strong> par order kiya','ne <strong>Prepaid</strong> karke <strong>Secure</strong> payment kare','ne doctor ki salah ke baad <strong>6Pro</strong> order kiya','ne <strong>6Pro Shilajit</strong> ka order kiya - <strong>2 Pack</strong>','ne <strong>Free Delivery</strong> ke saath order kiya'];
-var bottleImages=['https://cdn.avnideepayurveda.in/Avnideep-shilajit/shilajit%20for%20web.jpg'];
-function random(a){return a[Math.floor(Math.random()*a.length)];}
-function getTimeAgo(){var m=Math.floor(Math.random()*8)+1;return m===1?'1 minute pahle':m+' minute pahle';}
-var timeoutId=null,schedId=null,isShowing=false;
-function showNotif(){
-  if(isShowing)return;
-  isShowing=true;
-  nameEl.textContent=random(names)+' ';
-  cityEl.textContent=random(cities);
-  nameEl.appendChild(cityEl);
-  timeEl.textContent=getTimeAgo();
-  if(msgEl)msgEl.innerHTML=random(messages);
-  img.setAttribute('src',random(bottleImages));
-  notif.classList.add('show');
-  if(timeoutId)clearTimeout(timeoutId);
-  timeoutId=setTimeout(hideNotif,1500+Math.random()*1000);
-}
-function hideNotif(){notif.classList.remove('show');isShowing=false;if(timeoutId){clearTimeout(timeoutId);timeoutId=null;}scheduleNext();}
-function scheduleNext(){if(schedId)clearTimeout(schedId);schedId=setTimeout(function(){if(!notif.classList.contains('show'))showNotif();},1500+Math.random()*500);}
-if(closeBtn)closeBtn.addEventListener('click',function(e){e.stopPropagation();hideNotif();});
-notif.addEventListener('click',function(e){if(e.target===closeBtn)return;hideNotif();var c=document.getElementById('checkout');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){var n=document.getElementById('cName');if(n)n.focus({preventScroll:true});},700);}});
-setTimeout(showNotif,4000);
-})();
-</script>
+
+
 <script src="/assets/reviews.js?v=1" defer></script>
 </body>
 </html>

@@ -2154,15 +2154,7 @@ function initSocialProof(){
 (function(){try{var g=document.querySelector('.gallery'),img=document.getElementById('mainImg');if(!g||!img)return;if(window.matchMedia&&matchMedia('(hover: none)').matches)return;g.addEventListener('pointermove',function(e){try{var b=g.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;img.style.transform='rotateY('+(x*10).toFixed(2)+'deg) rotateX('+(-y*10).toFixed(2)+'deg)';}catch(_){}});g.addEventListener('pointerleave',function(){img.style.transform='';});}catch(_){}})();
 </script>
 <script src="app-balm.v3.js?v=20261022prepaid"></script>
-<div class="sp-notif" id="spNotif" role="status" aria-live="polite">
-<button class="sp-notif-close" id="spClose" aria-label="Close">×</button>
-<img class="sp-notif-img" id="spImg" src="gallery/g1.webp" width="36" height="36" alt="Avnideep Herbal Balm 10g pack of 5" loading="lazy" decoding="async">
-<div class="sp-notif-body">
-<div class="sp-notif-name" id="spName"><span class="city" id="spCity"></span></div>
-<div class="sp-notif-msg" id="spMsg">ne abhi-abhi <strong>Herbal Balm</strong> order kiya</div>
-<span class="sp-notif-time" id="spTime"></span>
-</div>
-</div>
+
 
 <div class="order-popup-overlay" id="orderPopupOverlay" onclick="closeOrderPopup(event)">
   <div class="order-popup" id="orderPopup" onclick="event.stopPropagation()">
