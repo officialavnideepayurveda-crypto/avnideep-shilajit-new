@@ -50,6 +50,36 @@ const rows = items.map((block) => ({
   quantity_to_sell_on_facebook: field(block, "availability") === "out of stock" ? "0" : "100",
 }));
 
+// Meta-only pack variants. Google Merchant stays single-pack only (same
+// landing URL with several prices triggers price-mismatch there), but the
+// site's Pixel/CAPI events send pack SKUs (avn-6pro-002, ...) for pack
+// orders — without these items in the Meta catalog those events never
+// match a catalog product and the catalog match rate stays below 90%.
+// Prices are the PREPAID pack prices shown on the landing pages.
+const PACK_PRICES = {
+  "avn-6pro-001": { 2: "2000.00 INR", 3: "3000.00 INR" },
+  "avn-oil-001": { 2: "558.00 INR", 3: "838.00 INR" },
+  "avn-hair-001": { 2: "798.00 INR", 3: "1198.00 INR" },
+  "avn-balm-001": { 2: "558.00 INR", 3: "838.00 INR" },
+};
+const packRows = [];
+for (const row of rows) {
+  for (const n of [2, 3]) {
+    const price = PACK_PRICES[row.id]?.[n];
+    if (!price) continue;
+    const suffix = row.id.startsWith("avn-balm") ? ` - Set of ${n}` : ` (Pack of ${n})`;
+    packRows.push({
+      ...row,
+      id: row.id.replace(/-001$/, `-00${n}`),
+      title: `${row.title}${suffix}`,
+      description: `${row.description} This listing is for the pack of ${n} option shown on the product page; the pack price is the prepaid price for ${n} ${n === 2 ? "bottles/units" : "bottles/units"} together, with free delivery across India and cash on delivery available.`,
+      price,
+      mpn: row.mpn.replace(/-001$/, `-00${n}`),
+    });
+  }
+}
+rows.push(...packRows);
+
 const COLUMNS = Object.keys(rows[0]);
 const csvEscape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
 const csv = [COLUMNS.join(","), ...rows.map((row) => COLUMNS.map((c) => csvEscape(row[c])).join(","))].join("\n") + "\n";

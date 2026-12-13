@@ -111,9 +111,15 @@ function _sendCapiEvent(eventName, eventId, customData, userExtra) {
 
 function trackFbEvent(eventName, params, eventId, userExtra) {
   if (!eventId) eventId = _genEventId(eventName);
+  // Catalog IDs are lowercase (meta-catalog-feed.csv); normalize here so the
+  // browser Pixel event matches the catalog item exactly like the CAPI relay
+  // (functions/api/events.js) already does server-side.
+  params = Object.assign({}, params || {});
+  if (Array.isArray(params.content_ids)) params.content_ids = params.content_ids.map(function (v) { return String(v).toLowerCase(); });
+  if (Array.isArray(params.contents)) params.contents = params.contents.map(function (c) { return (c && c.id) ? Object.assign({}, c, { id: String(c.id).toLowerCase() }) : c; });
   try {
     if (typeof fbq === 'function') {
-      fbq('track', eventName, Object.assign({}, params || {}), {eventID: eventId});
+      fbq('track', eventName, params, {eventID: eventId});
     }
   } catch(e){}
   _sendCapiEvent(eventName, eventId, params, userExtra);

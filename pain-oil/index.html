@@ -531,8 +531,8 @@ function sendCAPIEvent(eventName, eventID, customData, userExtra) {
 // ViewContent on page load (retargeting + ads optimization)
 try {
   var vcPageEventId = 'vc_page_' + Date.now() + '_' + Math.random().toString(36).substring(2,8);
-  if (typeof fbq === 'function') fbq('track', 'ViewContent', {value:299, currency:'INR', content_name:'AVN-OIL-001', content_type:'product', content_ids:['AVN-OIL-001']}, {eventID: vcPageEventId});
-  sendCAPIEvent('ViewContent', vcPageEventId, {value:299, currency:'INR', content_name:'AVN-OIL-001', content_type:'product', content_ids:['AVN-OIL-001']});
+  if (typeof fbq === 'function') fbq('track', 'ViewContent', {value:299, currency:'INR', content_name:'AVN-OIL-001', content_type:'product', content_ids:['avn-oil-001']}, {eventID: vcPageEventId});
+  sendCAPIEvent('ViewContent', vcPageEventId, {value:299, currency:'INR', content_name:'AVN-OIL-001', content_type:'product', content_ids:['avn-oil-001']});
 } catch(e){}
 
 </script>
@@ -1301,8 +1301,8 @@ function initScroll(){
       if(window._lastIC && Date.now() - window._lastIC < 3000) return; window._lastIC = Date.now();
       e.preventDefault();
       var icoEventId = (window.AVN_META && window.AVN_META.checkoutId) ? window.AVN_META.checkoutId(true) : ('ico_' + Date.now() + '_' + Math.random().toString(36).substring(2,8));
-      try{ if(typeof fbq === 'function')fbq('track', 'InitiateCheckout', {value:299, currency:'INR', content_name:'AVN-OIL-001', content_ids:['AVN-OIL-001']}, {eventID: icoEventId}); }catch(e){}
-      sendCAPIEvent('InitiateCheckout', icoEventId, {value:299, currency:'INR', content_name:'AVN-OIL-001', content_ids:['AVN-OIL-001']});
+      try{ if(typeof fbq === 'function')fbq('track', 'InitiateCheckout', {value:299, currency:'INR', content_name:'AVN-OIL-001', content_ids:['avn-oil-001']}, {eventID: icoEventId}); }catch(e){}
+      sendCAPIEvent('InitiateCheckout', icoEventId, {value:299, currency:'INR', content_name:'AVN-OIL-001', content_ids:['avn-oil-001']});
       openOrderPopup();
     });
   });
