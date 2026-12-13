@@ -1,4 +1,4 @@
-# Meta New Account Setup — Pixel, CAPI, Catalog, Custom Conversions
+﻿# Meta New Account Setup — Pixel, CAPI, Catalog, Custom Conversions
 
 **Date:** 2026-12-11
 **Site:** https://avnideepayurveda.in
@@ -13,7 +13,7 @@
 
 | Cheez | Detail |
 |---|---|
-| Purana pixel | `1715387275770711` — dusre (purane) account ka tha, **disable** ho gaya hai. Naye token se uska access hi nahi milta (`Missing perms`). Isi liye website ab usi dead pixel ko bhej rahi hai — ads ke liye bekaar. |
+| Purana pixel | `41240566452194167` — dusre (purane) account ka tha, **disable** ho gaya hai. Naye token se uska access hi nahi milta (`Missing perms`). Isi liye website ab usi dead pixel ko bhej rahi hai — ads ke liye bekaar. |
 | Naya MCP account | User **Deep Mala** (`122101177707570555`), token local env `META_ACCESS_TOKEN` me hai. Permissions: `ads_management, business_management, catalog_management, ads_read` — sab sahi hain. |
 | Target business | **Avnideep Ayurveda** `1175590258196401` (Page: **Avnideep Ayurveda** `1609652985555086`, ad account `act_1485739977037053` USD, ACTIVE, **payment method nahi hai**). |
 | Dusra business | Avnideep Ayurveda India `1746861213667971` — khali hai (na page, na ad account). Use nahi karna. |
@@ -152,7 +152,7 @@ Agar account pe Meta ne custom conversions banana band kiya ho (naye UI me aksar
 ## 8. Deploy ke baad verification (meri checklist)
 
 - [ ] `GET /api/config` → naya `meta_pixel_id`
-- [ ] Live HTML me purana `1715387275770711` kahin na dikhe
+- [ ] Live HTML me purana `41240566452194167` kahin na dikhe
 - [ ] Events Manager → Test Events: homepage `PageView`, product page `ViewContent`, test COD order pe `Purchase` **ek baar** (browser + server dedup)
 - [ ] D1 `purchase_capi_sent` sirf tabhi `1` jab Meta `events_received > 0` de
 - [ ] Ek din baad: Events Manager me dataset **Active** dikhe, last fired time update ho

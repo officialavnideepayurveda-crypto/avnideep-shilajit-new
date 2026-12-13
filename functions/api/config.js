@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // AVNIDEEP SHOP — Public site config (admin-managed tracking)
 // Returns the Meta Pixel ID set in admin panel (settings/tracking).
 // Used as fallback if edge HTML rewrite hasn't applied yet.
@@ -6,7 +6,7 @@
 
 import { corsHeaders } from './_lib/cors.js';
 
-const DEFAULT_PIXEL = "1715387275770711";
+const DEFAULT_PIXEL = "41240566452194167";
 
 function json(data, status, request, env) {
   return new Response(JSON.stringify(data), {

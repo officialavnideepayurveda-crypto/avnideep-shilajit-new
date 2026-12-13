@@ -1,9 +1,9 @@
-# Meta Pixel + Conversions API Audit
+﻿# Meta Pixel + Conversions API Audit
 
 **Site:** Avnideep Ayurveda / Avnideep Shilajit  
 **Audit date:** 2026-11-04  
 **Audit type:** Read-only source, configuration, and observed-events audit  
-**Pixel/Dataset ID:** `1715387275770711`  
+**Pixel/Dataset ID:** `41240566452194167`  
 **Business Manager ID:** `966390764330818`  
 **Dataset classification:** Health & Wellness Condition  
 **Report location:** project root, `META_PIXEL_CAPI_FULL_AUDIT.md`
@@ -169,7 +169,7 @@ These are treated as observed evidence, not independently re-queried:
 - The inline fallback only runs if `window.AVN_META` is missing.
 - `meta-track.js:25` disables tracking on `localhost`, `127.0.0.1`, `::1`, and `[::1]`.
 - `functions/_middleware.js` can replace the baked-in Pixel ID with the admin-managed value from D1 `settings/tracking/meta_pixel_id`.
-- `functions/api/config.js:9` defaults to `1715387275770711`.
+- `functions/api/config.js:9` defaults to `41240566452194167`.
 - `wrangler.jsonc:21` sets `ALLOWED_ORIGIN` to `https://avnideepayurveda.in`.
 - `events.js` also allows `avnideep-shilajit-new.pages.dev`, `localhost`, and `127.0.0.1` as hostnames.
 
@@ -220,7 +220,7 @@ These are treated as observed evidence, not independently re-queried:
 
 #### F-05 — Medium — Code-derived
 **Finding:** The Pixel may fire twice if GTM is ever published with the Facebook Pixel tag.  
-**Evidence:** `gtm-container.json/GTM-N6NFBQR7_workspace29.json:193-204` contains a Facebook Pixel tag with Pixel ID `1715387275770711`; no active page loads `GTM-N6NFBQR7` or `gtm.js`.  
+**Evidence:** `gtm-container.json/GTM-N6NFBQR7_workspace29.json:193-204` contains a Facebook Pixel tag with Pixel ID `41240566452194167`; no active page loads `GTM-N6NFBQR7` or `gtm.js`.  
 **Impact:** Latent duplicate PageView/Purchase risk if GTM is enabled or published.  
 **Confidence:** High that GTM is not currently loaded; impact is conditional.  
 **Recommended action:** Remove the Pixel tag from the GTM container, or explicitly document that GTM must never be loaded on pages that use `meta-track.js`. Audit the GTM publish state.

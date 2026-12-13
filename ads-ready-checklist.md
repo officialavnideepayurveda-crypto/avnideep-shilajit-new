@@ -1,11 +1,11 @@
-# Facebook-ads readiness — Avnideep Ayurveda (avnideepayurveda.in)
+﻿# Facebook-ads readiness — Avnideep Ayurveda (avnideepayurveda.in)
 
 Site technically ready to plug into FB/Meta ads now, but a few things must be green before you drip ad budget. This is ordered by "what breaks ads first".
 
 ## 🟢 Working now (good to go)
 
 - Site live at `https://avnideepayurveda.in/` with `index.html`
-- FB Pixel `1715387275770711` init + PageView on homepage, ViewContent on product pages
+- FB Pixel `41240566452194167` init + PageView on homepage, ViewContent on product pages
 - Canonical URL present (`https://avnideepayurveda.in/`)
 - og:image, og:title, og:description, twitter:card present
 - Structured data (JSON-LD) present: Product, FAQPage, Organization, WebSite

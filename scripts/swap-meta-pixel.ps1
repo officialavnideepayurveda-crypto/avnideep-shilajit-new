@@ -1,4 +1,4 @@
-# Swap the Meta Pixel ID across the whole site (old disabled pixel -> new pixel).
+﻿# Swap the Meta Pixel ID across the whole site (old disabled pixel -> new pixel).
 # Usage:  .\scripts\swap-meta-pixel.ps1 -NewPixelId 1234567890123456
 #
 # What it does:
@@ -20,7 +20,7 @@ param(
     [Parameter(Mandatory = $true)][string]$NewPixelId
 )
 $ErrorActionPreference = "Stop"
-$OLD = "1715387275770711"
+$OLD = "41240566452194167"
 if ($NewPixelId -notmatch '^\d{8,20}$') { throw "NewPixelId must be 8-20 digits, got: $NewPixelId" }
 if ($NewPixelId -eq $OLD) { throw "NewPixelId is the same as the old disabled pixel." }
 

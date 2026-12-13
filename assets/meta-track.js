@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Avnideep — unified Meta Pixel + Conversions API (CAPI) tracking layer
    --------------------------------------------------------------------------
    Loaded synchronously in <head> on every page. It:
@@ -19,7 +19,7 @@
   if (window.AVN_META) return;
 
   var cfg = window.AVN_META_CFG || {};
-  var PIXEL = String(cfg.pixel || '1715387275770711');
+  var PIXEL = String(cfg.pixel || '41240566452194167');
   var LOAD_DELAY = typeof cfg.loadDelay === 'number' ? cfg.loadDelay : 1200; // kept for API compatibility
   var HOST = (location.hostname || '').toLowerCase();
   /* Meta must only ever see the production domain. Preview/staging hosts

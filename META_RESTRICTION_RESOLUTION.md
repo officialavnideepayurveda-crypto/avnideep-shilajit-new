@@ -1,6 +1,6 @@
-# Meta Pixel / Dataset — Restriction Resolution & Purchase Integrity
+﻿# Meta Pixel / Dataset — Restriction Resolution & Purchase Integrity
 
-**Dataset (Pixel) ID:** `1715387275770711`
+**Dataset (Pixel) ID:** `41240566452194167`
 **Business Manager:** `966390764330818`
 **Site:** https://avnideepayurveda.in
 **Date:** 2026-11-04
@@ -54,7 +54,7 @@ Typical rejection reasons:
 ## 3. Official resolution process (do it in this order)
 
 1. **Confirm the restriction details**
-   - Events Manager → **Data sources** → select `1715387275770711` →
+   - Events Manager → **Data sources** → select `41240566452194167` →
      **Settings** → **Data source categories** (Manage data source categories).
    - Note the exact category, the decision date, and whether the screen shows
      *Request review* as disabled with a date. That date is your eligibility
@@ -107,7 +107,7 @@ Typical rejection reasons:
 
 ### 3.1 Questions to send Meta Support (copy-paste)
 
-1. Which event types are currently restricted on dataset `1715387275770711`, and
+1. Which event types are currently restricted on dataset `41240566452194167`, and
    why?
 2. Is `AddPaymentInfo` blocked because of the Health & Wellness category, or for
    a payload/policy reason?
@@ -125,7 +125,7 @@ Typical rejection reasons:
 
 ### 3.2 Appeal note (edit the placeholders, then paste)
 
-> Subject: Data source category review — dataset 1715387275770711
+> Subject: Data source category review — dataset 41240566452194167
 >
 > We sell Ayurvedic food supplements and cosmetic preparations (Shilajit
 > capsules, massage oil, hair oil, balm) through avnideepayurveda.in. Our

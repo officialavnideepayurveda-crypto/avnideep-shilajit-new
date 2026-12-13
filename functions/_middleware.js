@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // Avnideep — Edge HTML Caching Middleware (TTFB optimization)
 // ============================================================
 // Caches HTML page responses at the Cloudflare edge (Cache API)
@@ -137,7 +137,7 @@ export async function onRequest(context) {
 }
 
 // ---- admin-managed Meta Pixel (edge injection) ----
-const DEFAULT_PIXEL = "1715387275770711";
+const DEFAULT_PIXEL = "41240566452194167";
 let pixelCache = { value: "", at: 0 };
 async function getPixelId(env) {
   try {

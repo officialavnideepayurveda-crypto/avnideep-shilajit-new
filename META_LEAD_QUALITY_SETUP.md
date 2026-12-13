@@ -1,4 +1,4 @@
-# Meta Ads + Lead Quality Feedback Setup — Avnideep Ayurveda
+﻿# Meta Ads + Lead Quality Feedback Setup — Avnideep Ayurveda
 
 **Date:** 2026-12-13
 **Site:** https://avnideepayurveda.in (`E:\Avnideep LIVE GitHub repo`, Cloudflare Pages `avnideep-shilajit-new`)
@@ -10,7 +10,7 @@
 
 | Cheez | Haqiqat |
 |---|---|
-| Live site ka pixel | `1715387275770711` — ye **purana pixel hai jo disable ho chuka hai** (`META_NEW_ACCOUNT_SETUP.md` §1 dekho). Is par ads/optimization nahi chalegi. |
+| Live site ka pixel | `41240566452194167` — ye **purana pixel hai jo disable ho chuka hai** (`META_NEW_ACCOUNT_SETUP.md` §1 dekho). Is par ads/optimization nahi chalegi. |
 | Local `META_ACCESS_TOKEN` | **Invalid hai** — Graph API ne turant bola: `190 / session invalid because the user logged out`. Ye token expire/revoke hai, isse CAPI live par nahi jayega. |
 | Website ka code | Pixel + CAPI (browser + server, dedup ke saath) pehle se sahi wired hai. Nov-2026 audit (`META_PIXEL_CAPI_FULL_AUDIT.md`) ke critical fake-Purchase issues fix ho chuke hain. Tracking tests **55/55 pass** hain. |
 | Lead quality loop (naya) | **Code ready + tests pass (18 naye tests).** Dashboard me Delivered/Fake/RTO update karte hi Meta ko stage event jayega (niche §3). Lekin Meta events tabhi **asli dataset** me jayenge jab naya pixel + naya token Cloudflare secrets me dalenge. |
@@ -43,7 +43,7 @@ cd "E:\Avnideep LIVE GitHub repo"
 npx wrangler pages secret put META_PIXEL_ID --project-name avnideep-shilajit-new      # value: naya pixel
 npx wrangler pages secret put META_ACCESS_TOKEN --project-name avnideep-shilajit-new  # value: naya token (file se)
 # Lead-quality endpoint ki key (random 32-byte hex banao, dashboard ko bhi yehi dena):
-#   PowerShell: [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLower()
+#   PowerShell 5.1: $b=New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [System.BitConverter]::ToString($b).Replace("-","").ToLower()
 npx wrangler pages secret put LEAD_QUALITY_KEY --project-name avnideep-shilajit-new
 # Optional: Graph API version upgrade (default v22.0 live par chal raha hai).
 # v26.0 set karke Test Events me verify karo; fail ho to secret hata dena (v22.0 fallback):
@@ -163,7 +163,7 @@ Agar funnel UI na dikhe to ye audience wali setting hi kaafi hai (neeche §5 ste
 ## 6. Deploy ke baad meri verification checklist
 
 - [ ] `GET https://avnideepayurveda.in/api/config` → naya `meta_pixel_id`
-- [ ] Live HTML/JS me purana `1715387275770711` kahin na dikhe
+- [ ] Live HTML/JS me purana `41240566452194167` kahin na dikhe
 - [ ] Cloudflare secrets: `META_PIXEL_ID`, `META_ACCESS_TOKEN`, `LEAD_QUALITY_KEY` set; `META_TEST_EVENT_CODE` **nahi** set
 - [ ] Events Manager → Test Events (pehle din ke liye): homepage `PageView`, product `ViewContent`, test COD order → `Lead` + `Purchase` (ek baar, dedup ke saath)
 - [ ] Test order ko dashboard me `confirmed` → `QualifiedLead` dikhe; `delivered` → `ConvertedLead`; dusre test order ko `fake` → `DisqualifiedLead` (reason ke saath)
