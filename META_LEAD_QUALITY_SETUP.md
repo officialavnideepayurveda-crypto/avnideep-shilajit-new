@@ -30,7 +30,7 @@ Poori detail `META_NEW_ACCOUNT_SETUP.md` §2 me hai. Short me:
 
 Saath me ye bhi kar do (Ads Manager / Business Settings, browser me):
 
-- [ ] **Payment method add karo** — `act_1485739977037053` par. (USD account hai; INR chahiye to pehle decision.)
+- [ ] **Payment method add karo** — naya business ad account **`act_1046659181051633`** ("Avnideep Ayurveda", portfolio `1175590258196401` me bana hai, 2026-12-14) par. Yehi sales ads ke liye sahi account hai. Purane accounts use NAHI karne: personal INR `act_1155448847338096` (dataset se connected nahi) aur USD "Messaging campaigns" `act_1485739977037053` (dusra portfolio). Domain `avnideepayurveda.in` purane permanently-disabled portfolio (`966390764330818`) me locked hai — Meta support ne specialist release se mana kar diya (2026-12-14); domain verification ads ke liye zaroori nahi hai, month me ek baar retry karte rehna jab purana portfolio system delete kare.
 - [ ] **Domain verify** — Business Settings → Brand Safety → Domains → `avnideepayurveda.in` verify (DNS TXT mile to bhej dena, Cloudflare par laga dunga).
 - [ ] **Business verification** — Security Center me GST/Udyam + address proof.
 - [ ] **CAPI token file me save karo** (pixel banne ke baad): Events Manager → pixel → Settings → Conversions API → Generate access token → token ko `C:\Users\ayurv\meta-capi-token.txt` me daal kar chat me likh do `token file me daal diya`. **Token chat me kabhi mat bhejo.**
