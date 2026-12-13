@@ -32,9 +32,12 @@ describe('pain-oil saveweb-style story', () => {
   });
 
   it('covers every pain area the oil is sold for', () => {
-    // 6 symptom cards: knee, back, neck/shoulder, night, reach, driving
+    // 6 routine cards: knee, back, neck/shoulder, night routine, reach, driving.
+    // (The daily-life problem section and the before/after compare section were
+    // removed for Meta ad-policy compliance, so areas are asserted against the
+    // retained softened case-section copy instead of the removed problem copy.)
     expect((html.match(/class="pain-card"/g) || []).length).toBe(6);
-    for (const area of ['घुटना', 'कमर', 'गर्दन-कंधा', 'रात में दर्द', 'ऊपर का सामान', 'गाड़ी चलाना']) {
+    for (const area of ['घुटना', 'कमर', 'गर्दन-कंधा', 'सोने से पहले', 'ऊपर का सामान', 'लंबे सफ़र']) {
       expect(html, area).toContain(area);
     }
     expect(html).not.toMatch(/कंधा जाम\? हाथ ऊपर उठाते ही/);
