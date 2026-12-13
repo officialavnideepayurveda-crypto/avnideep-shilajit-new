@@ -31,7 +31,7 @@ export async function hashPhone(phone) {
 // ============================================================
 // Normalize and hash user data for Facebook CAPI
 // ============================================================
-async function buildUserData({ name, phone, email, fbp, fbc, ip, ua, orderId }) {
+async function buildUserData({ name, phone, email, fbp, fbc, ip, ua, orderId, leadId }) {
   const userData = {};
 
   // Hash phone number (remove non-digits, normalize to E.164)
@@ -66,6 +66,11 @@ async function buildUserData({ name, phone, email, fbp, fbc, ip, ua, orderId }) 
     userData.external_id = await sha256(String(orderId));
   }
 
+  // Meta Lead Ads (Instant Forms) CRM events carry the raw lead_id.
+  if (leadId) {
+    userData.lead_id = String(leadId);
+  }
+
   // Browser cookies
   if (fbp) userData.fbp = fbp;
   if (fbc) userData.fbc = fbc;
@@ -84,7 +89,7 @@ async function buildUserData({ name, phone, email, fbp, fbc, ip, ua, orderId }) 
 // ============================================================
 // Build custom data object for the event
 // ============================================================
-function buildCustomData({ value, currency = 'INR', orderId, contentName, contentType, contentIds, numItems, contents, contentCategory, searchString, paymentMethod, status }) {
+function buildCustomData({ value, currency = 'INR', orderId, contentName, contentType, contentIds, numItems, contents, contentCategory, searchString, paymentMethod, status, leadEventSource, eventSource, lifecycleStageName, leadScore, disqualifyingReason, disqualifyingGroup, qualifyingGroup }) {
   const customData = {
     value: Number(value) || 0,
     currency,
@@ -112,6 +117,16 @@ function buildCustomData({ value, currency = 'INR', orderId, contentName, conten
   if (paymentMethod) customData.payment_method = String(paymentMethod);
   if (status) customData.status = String(status);
 
+  // CRM / lead-quality stage fields (Meta Conversions API for CRM).
+  // Only added when present, so existing website events are unchanged.
+  if (leadEventSource) customData.lead_event_source = String(leadEventSource);
+  if (eventSource) customData.event_source = String(eventSource);
+  if (lifecycleStageName) customData.lifecycle_stage_name = String(lifecycleStageName);
+  if (leadScore !== undefined && leadScore !== null && leadScore !== '') customData.lead_score = Number(leadScore);
+  if (disqualifyingReason) customData.disqualifying_reason = String(disqualifyingReason);
+  if (disqualifyingGroup) customData.disqualifying_group = String(disqualifyingGroup);
+  if (qualifyingGroup) customData.qualifying_group = String(qualifyingGroup);
+
   return customData;
 }
 
@@ -135,7 +150,11 @@ async function sendCAPIEvent({
 
   const pixelId = env.META_PIXEL_ID;
   const accessToken = env.META_ACCESS_TOKEN;
-  const apiVersion = 'v22.0';
+  // Default stays v22.0 (known-good on the live funnel). New-pixel setup
+  // ke time META_GRAPH_VERSION secret set karke naya version Test Events
+  // me verify karo (capi-diag.js v26.0 use karta hai) — fail ho to secret
+  // hata dene se v22.0 par wapas aa jata hai.
+  const apiVersion = String(env.META_GRAPH_VERSION || 'v22.0').replace(/[^a-z0-9.]/gi, '') || 'v22.0';
   // Send the token in the Authorization header, never in the URL/query string.
   const url = `https://graph.facebook.com/${apiVersion}/${pixelId}/events`;
 

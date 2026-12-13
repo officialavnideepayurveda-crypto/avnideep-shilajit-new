@@ -5,6 +5,7 @@
 // ============================================================
 
 import { sendCAPIEvent, buildUserData, buildCustomData } from './_capi';
+import { sendLeadQualityToMeta, qualityFromStatus } from './_lib/lead-quality';
 import { parseRefCookie, parseRefTs, recordOrderAttribution } from './_lib/attribution';
 import {
   pricesFromMrp,
@@ -2147,6 +2148,19 @@ export async function onRequestPatch({ request, env, waitUntil }) {
         JSON.stringify({ ok: false, error: "Order not found. Please retry or contact support.", orderId: orderId }),
         { status: 404, headers: jsonH }
       );
+    }
+
+    // Lead-quality feedback: dashboard ne status delivered / confirmed /
+    // cancelled / rto / returned / refunded kiya hai to wahi signal Meta
+    // ko CRM stage event (ConvertedLead / QualifiedLead / DisqualifiedLead)
+    // ke roop me bhejo, taaki Meta fake vs sahi leads ka pattern seekhe.
+    // Sirf real D1 row par chalta hai (fallback body-object par nahi), aur
+    // sendLeadQualityToMeta khud idempotent hai (same stage dobara nahi jata).
+    if (!isOldStyle && d1UpdateOk && env.DB && dbOrder) {
+      const patchQuality = qualityFromStatus(newStatus);
+      if (patchQuality) {
+        wu(sendLeadQualityToMeta(dbOrder, { quality: patchQuality, env }).catch(() => {}));
+      }
     }
 
     return new Response(
