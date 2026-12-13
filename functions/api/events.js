@@ -185,12 +185,15 @@ export async function onRequestPost(context) {
       orderId: custom_data?.order_id,
       contentName: custom_data?.content_name,
       contentType: custom_data?.content_type,
-      // Lowercase so relayed events match the catalog ids exactly.
+      // Lowercase + pack->single so relayed events match the catalog ids
+      // exactly (catalog carries only -001 items; see order.js skuForItem).
       contentIds: Array.isArray(custom_data?.content_ids)
-        ? custom_data.content_ids.map((id) => String(id).toLowerCase())
+        ? custom_data.content_ids.map((id) => String(id).toLowerCase().replace(/-00[23]$/, '-001'))
         : custom_data?.content_ids,
       numItems: custom_data?.num_items,
-      contents: custom_data?.contents,
+      contents: Array.isArray(custom_data?.contents)
+        ? custom_data.contents.map((c) => (c && c.id ? { ...c, id: String(c.id).toLowerCase().replace(/-00[23]$/, '-001') } : c))
+        : custom_data?.contents,
       contentCategory: custom_data?.content_category,
       searchString: custom_data?.search_string,
       paymentMethod: custom_data?.payment_method,

@@ -79,17 +79,14 @@ describe("meta-catalog-feed.csv", () => {
     for (const column of REQUIRED_COLUMNS) expect(header).toContain(column);
   });
 
-  it("lists every Merchant Center product, plus Meta-only pack variants", () => {
-    // Google stays single-pack only (merchant-feed.xml header rule), but the
-    // site fires pack SKUs (avn-6pro-002, ...) — the Meta feed must carry
-    // them or those events never match the catalog (match rate < 90%).
+  it("lists the same products as the Merchant Center feed", () => {
+    // Packs are deliberately NOT Meta catalog items either: Meta rejected
+    // the pack listings (same landing URL, different prices). Pack events
+    // are mapped to the single catalog id at event time instead — see
+    // tests/pack-mapping.test.js. Keep this parity exact so the generated
+    // feed can never drift from the Merchant Center source of truth.
     const { rows } = parseCsv(read("meta-catalog-feed.csv"));
-    const metaIds = rows.map((r) => r.id);
-    for (const item of feedItems()) {
-      expect(metaIds).toContain(item.id);
-      expect(metaIds).toContain(item.id.replace(/-001$/, "-002"));
-      expect(metaIds).toContain(item.id.replace(/-001$/, "-003"));
-    }
+    expect(rows.map((r) => r.id).sort()).toEqual(feedItems().map((i) => i.id).sort());
   });
 
   it("matches the Google feed price, link, image and brand exactly", () => {

@@ -191,9 +191,13 @@ function packFromText(ref) {
 const SKU_PREFIX = { shilajit: "avn-6pro", oil: "avn-oil", hair: "avn-hair", balm: "avn-balm" };
 
 function skuForItem(item) {
+  // Catalog carries only the single-pack item per product (Meta rejected
+  // pack listings: same landing URL, different prices). Always emit the
+  // single catalog id so Purchase/InitiateCheckout events match; the pack
+  // count still travels in contents[].quantity (productDataForOrder) and
+  // the event VALUE keeps the full pack amount. Pack split stays in D1.
   const family = item && SKU_PREFIX[item.family] ? item.family : (familyFromText(item && item.id) || "shilajit");
-  const pack = Math.min(Math.max(parseInt(item && item.pack, 10) || 1, 1), 3);
-  return SKU_PREFIX[family] + "-00" + pack;
+  return SKU_PREFIX[family] + "-001";
 }
 
 export function productDataForOrder(order) {

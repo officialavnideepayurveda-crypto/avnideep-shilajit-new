@@ -126,6 +126,15 @@
   }
 
 
+  // Meta catalog carries only the single-pack item per product (pack
+  // listings were rejected: same URL, different price). Map every pack
+  // SKU to its single catalog id so events match; the pack quantity stays
+  // in contents/num_items and the event VALUE keeps the pack amount.
+  // Server side does the same (order.js skuForItem, events.js relay).
+  function catalogId(id) {
+    return String(id).toLowerCase().replace(/-00[23]$/, '-001');
+  }
+
   function normalize(data) {
     var d = {};
     var src = data || {};
@@ -142,10 +151,14 @@
     if (d.content_ids && !Array.isArray(d.content_ids)) d.content_ids = [String(d.content_ids)];
     // The Meta catalog (and the server Purchase event) use lowercase ids.
     // Normalise here so cart/PDP callers can keep their display SKUs.
-    if (Array.isArray(d.content_ids)) d.content_ids = d.content_ids.map(function (id) { return String(id).toLowerCase(); });
+    if (Array.isArray(d.content_ids)) d.content_ids = d.content_ids.map(catalogId);
     if (!d.content_type && d.content_ids) d.content_type = 'product';
     if (d.num_items != null) d.num_items = Number(d.num_items) || 0;
     if (d.contents && !Array.isArray(d.contents)) d.contents = [d.contents];
+    if (Array.isArray(d.contents)) d.contents = d.contents.map(function (c) {
+      if (c && c.id) { var n = Object.assign({}, c); n.id = catalogId(n.id); return n; }
+      return c;
+    });
     return d;
   }
 

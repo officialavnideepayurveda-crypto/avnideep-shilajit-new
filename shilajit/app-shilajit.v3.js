@@ -117,8 +117,8 @@ function trackFbEvent(eventName, params, eventId, userExtra) {
   // browser Pixel event matches the catalog item exactly like the CAPI relay
   // (functions/api/events.js) already does server-side.
   params = Object.assign({}, params || {});
-  if (Array.isArray(params.content_ids)) params.content_ids = params.content_ids.map(function (v) { return String(v).toLowerCase(); });
-  if (Array.isArray(params.contents)) params.contents = params.contents.map(function (c) { return (c && c.id) ? Object.assign({}, c, { id: String(c.id).toLowerCase() }) : c; });
+  if (Array.isArray(params.content_ids)) params.content_ids = params.content_ids.map(function (v) { return String(v).toLowerCase().replace(/-00[23]$/, '-001'); });
+  if (Array.isArray(params.contents)) params.contents = params.contents.map(function (c) { return (c && c.id) ? Object.assign({}, c, { id: String(c.id).toLowerCase().replace(/-00[23]$/, '-001') }) : c; });
   try {
     if (typeof fbq === 'function') {
       fbq('track', eventName, params, {eventID: eventId});
