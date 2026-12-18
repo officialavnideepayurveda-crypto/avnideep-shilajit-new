@@ -909,7 +909,7 @@ function build(status){
     amount: m === 'prepaid' ? rootPack().pre : (m === 'advance' ? (rootPack().adv || rootPack().cod) : rootPack().cod),
 
 
-    product: 'Avnideep 6Pro Vitality Shilajit Capsules',
+    product: 'Avnideep 6Pro Shilajit Capsules',
     items: rootOrderItems(),
 
 
@@ -2213,7 +2213,7 @@ function initSocialProof(){
   var messages = [
 
 
-    'ne abhi-abhi <strong>6Pro Vitality Shilajit</strong> order kiya',
+    'ne abhi-abhi <strong>6Pro Shilajit</strong> order kiya',
 
 
     'ne <strong>COD</strong> par order kiya',
@@ -3492,7 +3492,7 @@ async function openRazorpayCheckout(payload, chargeAmount) {
       key: rzpOrder.key_id || config.key_id,
       amount: rzpOrder.amount, currency: rzpOrder.currency || 'INR',
       name: 'Avnideep Ayurveda',
-      description: 'Avnideep 6Pro Vitality Shilajit Capsules',
+      description: 'Avnideep 6Pro Shilajit Capsules',
       order_id: rzpOrder.id,
       prefill: { name: payload.name, contact: payload.phone },
       theme: { color: '#7A0C0C' },

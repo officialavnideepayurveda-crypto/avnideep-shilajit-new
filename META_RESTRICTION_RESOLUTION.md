@@ -386,3 +386,53 @@ missing. Fixes applied and deployed:
 - feed description rewritten to cosmetic language (no knee/back/joint claims)
 - product display name: "Avnideep Pain Relief Oil" -> "Avnideep Warming Massage Oil"
   on the site and in both feeds. URL `/pain-oil/`, all SKUs and all prices are unchanged.
+
+### 8.9 Domain-level block on the new dataset (2026-12-18)
+
+After `avnideepayurveda.in` was attached to the new dataset (`41240566452194167`,
+business `1175590258196401`), Events Manager showed the domain blocked again:
+category "Health & wellness conditions", the same classification as the old
+dataset. The trigger was confirmed as the `/pain-oil/` landing page (the "joint
+page") plus the signals below, which the earlier Ads-policy cleanup (§8) had
+left in place because Ads policy and data-source categorisation are different
+checks: categorisation looks at *association* with conditions, not only claims.
+
+Material changes made for the re-review request:
+
+- **Pain-oil page:** body-part headings/cards ("घुटने, कमर और जोड़ों के लिए…"),
+  the Orthopaedic-diagnosis doctor section, the "पुराने दर्द में 4–6/6–8 हफ्ते"
+  timeline, the Diabetes FAQ and condition-targeting caution cards were rewritten
+  as a plain daily-massage routine (visible FAQ **and** JSON-LD). Case images
+  renamed (`knee/dard/kamar` filenames removed).
+- **Homepage:** product card "Knee • Back • Joints", "Low energy & fatigue /
+  Stress & sleeplessness / Slow recovery" benefit rows, "Results in Action",
+  timeline FAQ and testimonial outcome claims removed/neutralised.
+- **Shilajit page + blogs:** "Energy & Stamina" titles/meta/JSON-LD, benefits
+  cards, the "Male vitality / reproductive health" blog card, the comparison
+  table's condition rows and named-condition safety lines (diabetes/thyroid)
+  rewritten as ingredient/routine information.
+- **Blog slug:** `/blog/joint-pain-oil-ke-fayde/` -> `/blog/warming-massage-oil-guide/`
+  (301 redirects added in `_redirects`; internal links, sitemap and the admin
+  static-slug list updated).
+- **Items still in place by design:** `/pain-oil/` URL and the "Pain Oil" product
+  name (referenced by SKUs, feeds and checkout mapping), the standard
+  "not intended to diagnose, treat, cure or prevent any disease" disclaimer.
+- **Events/feeds:** event `content_name` no longer sends "…Vitality Shilajit…"
+  (browser + server fallbacks); feed titles/descriptions no longer carry
+  "Energy & Stamina / support recovery" or "does not treat …" wording.
+
+Tests: targeted suites pass (`tracking`, `capi`, `order-api`, `pack-mapping`,
+`meta-catalog-feed`, `reviews-marquee`, `checkout-hooks`). Two suites have
+pre-existing failures unrelated to this change, verified against HEAD:
+`pain-oil-story` (its `<div class="wrap">` slice marker does not exist in the
+HEAD HTML either) and `gcr-optin` (checkout email-field feature absent from
+HEAD app code). The image renames were verified on disk and all JSON-LD blocks
+on the edited pages parse.
+
+**Not a guarantee:** Meta may keep the category because the products themselves
+(a stamina-positioned supplement and a massage oil) are health-related. The
+cleanup only removes the explicit condition association so the re-review
+request (§3, with §3.2) is based on changed pages. Do not create a new dataset
+or mislabel the category to evade the restriction (§3.6). First read the exact
+restriction level under "View details" for the domain (Core Setup / restricted
+standard events / full) — that decides which events remain usable meanwhile.

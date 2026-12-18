@@ -51,6 +51,10 @@
 /.env  /  301
 /.env.local  /  301
 
+# Blog slug renamed: old URL contained condition wording; keep old links working.
+/blog/joint-pain-oil-ke-fayde/  /blog/warming-massage-oil-guide/  301
+/blog/joint-pain-oil-ke-fayde/*  /blog/warming-massage-oil-guide/  301
+
 # Legacy UPI page: the checkout now runs Razorpay inline on the PDPs.
 # Kept as a redirect so an old link cannot fire a second InitiateCheckout
 # (and a second PageView) into the production dataset.

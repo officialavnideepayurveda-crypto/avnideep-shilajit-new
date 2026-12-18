@@ -279,7 +279,7 @@
     if (p.indexOf('hair-oil') >= 0) return { id: 'avn-hair-001', name: 'Avnideep Herbal Hair Oil' };
     if (p.indexOf('pain-oil') >= 0) return { id: 'avn-oil-001', name: 'Avnideep Warming Massage Oil' };
     if (p.indexOf('herbal-balm') >= 0) return { id: 'avn-balm-001', name: 'Avnideep Herbal Balm' };
-    return { id: 'avn-6pro-001', name: 'Avnideep 6Pro Vitality Shilajit Capsules' };
+    return { id: 'avn-6pro-001', name: 'Avnideep 6Pro Shilajit Capsules' };
   }
 
   function paymentChanged(value) {

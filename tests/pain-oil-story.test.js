@@ -31,16 +31,20 @@ describe('pain-oil saveweb-style story', () => {
     expect(css).toContain('.faq-item.open .faq-a');
   });
 
-  it('covers every pain area the oil is sold for', () => {
-    // 6 routine cards: knee, back, neck/shoulder, night routine, reach, driving.
-    // (The daily-life problem section and the before/after compare section were
-    // removed for Meta ad-policy compliance, so areas are asserted against the
-    // retained softened case-section copy instead of the removed problem copy.)
+  it('covers 6 daily-routine moments without condition/body-part targeting', () => {
+    // 6 routine cards: stairs, bending work, turning, night routine, reach, driving.
+    // Body-part/condition wording (knee/back/joint/diabetes/orthopaedic) was
+    // removed in the Meta data-source-category cleanup — the dataset was
+    // classified "Health & wellness conditions" because of exactly this copy.
     expect((html.match(/class="pain-card"/g) || []).length).toBe(6);
-    for (const area of ['घुटना', 'कमर', 'गर्दन-कंधा', 'सोने से पहले', 'ऊपर का सामान', 'लंबे सफ़र']) {
+    for (const area of ['सीढ़ियाँ', 'झुककर काम', 'मुड़ना-घुमाना', 'सोने से पहले', 'ऊपर का सामान', 'लंबे सफ़र']) {
       expect(html, area).toContain(area);
     }
     expect(html).not.toMatch(/कंधा जाम\? हाथ ऊपर उठाते ही/);
+    expect(html).not.toContain('घुटने, कमर और जोड़ों के लिए');
+    expect(html).not.toContain('Orthopaedic');
+    expect(html).not.toContain('मुझे Diabetes है');
+    expect(html).not.toContain('joint-pain-oil-ke-fayde');
   });
 
   it('uses Avnideep herbs and product copy, not the reference site ingredients', () => {

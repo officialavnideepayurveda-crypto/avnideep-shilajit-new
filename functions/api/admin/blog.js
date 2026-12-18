@@ -15,7 +15,7 @@ import { sanitizeBlogHtml } from '../_lib/sanitizeHtml.js';
 
 const STATIC_POST_SLUGS = new Set([
   'shilajit-capsules-ke-fayde',
-  'joint-pain-oil-ke-fayde',
+  'warming-massage-oil-guide',
   'shilajit-vs-ashwagandha'
 ]);
 

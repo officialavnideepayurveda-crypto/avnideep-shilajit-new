@@ -201,7 +201,7 @@ function skuForItem(item) {
 }
 
 export function productDataForOrder(order) {
-  const product = String((order && order.product) || "Avnideep 6Pro Vitality Shilajit Capsules");
+  const product = String((order && order.product) || "Avnideep 6Pro Shilajit Capsules");
   let items = [];
   try {
     const snap = JSON.parse((order && order.pricing_snapshot) || "{}");
@@ -387,7 +387,7 @@ function normalizeOrder(body, ip) {
     // AFTER Step 4a's range validation; an absent/invalid amount falls back to
     // this catalogue price so the order can never save as 0/negative.
     amount: getProductPrice(body.product || "", body),
-    product: String(body.product || "Avnideep 6Pro Vitality Shilajit Capsules").slice(0, 100),
+    product: String(body.product || "Avnideep 6Pro Shilajit Capsules").slice(0, 100),
     // Workflow status is whitelisted to the states the checkout legitimately
     // creates. Anything else (e.g. "delivered"/"paid") is coerced to cod_order so
     // a caller can't set an order to a fulfilled/paid state.
@@ -545,7 +545,7 @@ async function ensureOrdersTable(env) {
       address TEXT DEFAULT '',
       payment_method TEXT DEFAULT 'cod',
       amount REAL DEFAULT 0,
-      product TEXT DEFAULT 'Avnideep 6Pro Vitality Shilajit Capsules',
+      product TEXT DEFAULT 'Avnideep 6Pro Shilajit Capsules',
       status TEXT DEFAULT 'cod_order',
       source TEXT DEFAULT '',
       page_url TEXT DEFAULT '',
@@ -614,7 +614,7 @@ async function saveToD1(order, env) {
           address TEXT DEFAULT '',
           payment_method TEXT DEFAULT 'cod',
           amount REAL DEFAULT 0,
-          product TEXT DEFAULT 'Avnideep 6Pro Vitality Shilajit Capsules',
+          product TEXT DEFAULT 'Avnideep 6Pro Shilajit Capsules',
           status TEXT DEFAULT 'cod_order',
           source TEXT DEFAULT '',
           page_url TEXT DEFAULT '',
@@ -2107,7 +2107,7 @@ export async function onRequestPatch({ request, env, waitUntil }) {
         address: address || "",
         payment_method: body.paymentMethod || (body.amount === 100 ? "advance_cod" : "prepaid"),
         amount: amount || 1250,
-        product: body.product || "Avnideep 6Pro Vitality Shilajit Capsules",
+        product: body.product || "Avnideep 6Pro Shilajit Capsules",
         status: isOldStyle ? "payment_received" : (newStatus || "updated"),
         page_url: body.pageUrl || "",
         utr: utr || "",

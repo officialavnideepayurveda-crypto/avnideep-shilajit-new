@@ -1067,7 +1067,7 @@ window.closeOrderPopup = closeOrderPopup;
         key: rzpOrder.key_id || config.key_id,
         amount: rzpOrder.amount, currency: rzpOrder.currency || 'INR',
         name: 'Avnideep Ayurveda',
-        description: (payload.product || 'Avnideep 6Pro Vitality Shilajit Capsules'),
+        description: (payload.product || 'Avnideep 6Pro Shilajit Capsules'),
         order_id: rzpOrder.id,
         prefill: { name: payload.name, contact: payload.phone },
         theme: { color: '#7A0C0C' },
