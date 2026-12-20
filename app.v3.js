@@ -575,7 +575,7 @@ function initVideo(){
       f.src = 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(vid)+'?autoplay=1&rel=0&modestbranding=1';
 
 
-      f.title = 'Doctor Video';
+      f.title = 'Product Video';
 
 
       f.allow = 'accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture';
@@ -2222,7 +2222,7 @@ function initSocialProof(){
     'ne <strong>Prepaid</strong> karke <strong>Secure</strong> payment kare',
 
 
-    'ne doctor ki salah ke baad <strong>6Pro</strong> order kiya',
+    'ne aaj <strong>6Pro Shilajit</strong> order kiya',
 
 
     'ne <strong>6Pro Shilajit</strong> ka order kiya - <strong>2 Pack</strong>',

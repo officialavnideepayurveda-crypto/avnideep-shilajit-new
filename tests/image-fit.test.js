@@ -46,13 +46,6 @@ describe('image fit: intrinsic width/height attributes never out-rank CSS', () =
     expect(html).toMatch(/<img width="1254" height="1254"[^>]*class="rx-split-img"/);
   });
 
-  it('the doctor portrait keeps its 4:5 crop instead of its 768px pixel height', () => {
-    const img = ruleBody('.rx-doc-frame img');
-    expect(img).toContain('height:auto');
-    expect(img).toContain('aspect-ratio:4/5');
-    expect(html).toMatch(/<img width="676" height="768" src="https:\/\/cdn\.avnideepayurveda\.in\/home\/assets\/doctor\.webp"/);
-  });
-
   it('every aspect-ratio rule that targets an image also sets height', () => {
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
     // an <img> (or a .main image) as the final selector token

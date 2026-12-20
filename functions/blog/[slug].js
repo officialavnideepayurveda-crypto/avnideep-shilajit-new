@@ -86,7 +86,7 @@ export async function onRequestGet(context) {
   if (mainStart === -1 || mainEnd === -1) return next();
 
   const main = `<main class="rx-page rx-art">
-<nav class="art-crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/blog/">Health Guides</a> &rsaquo; <span>${esc(crumbs)}</span></nav>
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/blog/">Wellness Guides</a> &rsaquo; <span>${esc(crumbs)}</span></nav>
 <h1>${esc(title)}</h1>
 <p class="meta">Avnideep Ayurveda Team &middot; Updated: ${esc(humanDate(post.updated_at || post.published_at))} &middot; ${readingTime(post.body_html)} min read</p>
 <figure class="art-hero"><img src="${esc(image)}" alt="${esc(post.hero_alt || title)}" width="400" height="400" fetchpriority="high" decoding="async"></figure>
@@ -97,10 +97,10 @@ ${post.body_html}
 <div><b>Lab-tested Ayurvedic products</b><p>6Pro Shilajit capsules, warming massage oil, hair oil aur herbal balm — COD available.</p></div>
 <a class="rx-btn" href="/#products">Products dekhein</a>
 </div>
-<p class="art-note">Yeh article sirf general information ke liye hai aur kisi doctor ki salah ka substitute nahi hai. Avnideep products Ayurvedic supplements hain, bimari ki dawa nahi. Koi bhi supplement shuru karne se pehle apne qualified healthcare professional se salah lein. Individual results alag-alag ho sakte hain.</p>
+<p class="art-note">Yeh article sirf general information ke liye hai. Avnideep products Ayurvedic supplements hain, medicine nahi. Koi bhi supplement shuru karne se pehle qualified professional se salah lein. Individual results alag-alag ho sakte hain.</p>
 <h2>Aage padhein</h2>
 <div class="art-related">
-<a href="/blog/">Saare health guides</a>
+<a href="/blog/">Saare wellness guides</a>
 <a href="/shilajit/">6Pro Shilajit capsules</a>
 <a href="/pain-oil/">Warming Massage Oil</a>
 </div>
