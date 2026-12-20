@@ -19,6 +19,7 @@ import {
   normalizePaymentConfig,
   DEFAULT_ADVANCE_AMOUNT,
 } from './_lib/pricing';
+import { verifyOtpToken } from './_lib/whatsapp-otp';
 
 const jsonHeaders = (env) => ({
   "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
@@ -1373,6 +1374,42 @@ console.log('[KV-VERIFY] order write', { key: rateKey, type: 'rate_limit' });
         JSON.stringify({ ok: false, error: "कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।" }),
         { status: 400, headers: jsonHeaders(env) }
       );
+    }
+
+    // Step 4a-iii: WhatsApp OTP gate. When OTP_SHARED_SECRET is set on
+    // this deployment (production), an order is accepted only with a
+    // proof token the CRM issued after verifying this exact phone via
+    // WhatsApp OTP, re-validated server-to-server here. The browser
+    // cannot forge it: the token is only minted by the CRM after a
+    // correct OTP, and this handler checks it against the CRM, never
+    // trusting the client. When the secret is NOT set the gate stays
+    // off (transition period only — production must set the secret on
+    // both the shop and the CRM, or otp_token checks silently pass).
+    // PATCH (payment confirm) deliberately has no gate: the order row
+    // already passed it at creation.
+    if (env.OTP_SHARED_SECRET) {
+      const otpToken = String(body.otp_token || body.otpToken || "").trim();
+      if (!otpToken) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            code: "otp_required",
+            error: "Order se pehle WhatsApp par aaya OTP verify karein.",
+          }),
+          { status: 401, headers: jsonHeaders(env) }
+        );
+      }
+      const otpCheck = await verifyOtpToken(env, otpToken, order.phone);
+      if (!otpCheck.ok) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            code: "otp_invalid",
+            error: otpCheck.error || "WhatsApp OTP verification valid nahi hai. Dobara OTP verify karein.",
+          }),
+          { status: 401, headers: jsonHeaders(env) }
+        );
+      }
     }
 
     // Step 4b: Validate the order total.
