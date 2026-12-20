@@ -97,12 +97,12 @@ ${post.body_html}
 <div><b>Lab-tested Ayurvedic products</b><p>6Pro Shilajit capsules, warming massage oil, hair oil aur herbal balm — COD available.</p></div>
 <a class="rx-btn" href="/#products">Products dekhein</a>
 </div>
-<p class="art-note">Yeh article sirf general information ke liye hai. Avnideep products Ayurvedic supplements hain, medicine nahi. Koi bhi supplement shuru karne se pehle qualified professional se salah lein. Individual results alag-alag ho sakte hain.</p>
+<p class="art-note">Yeh article sirf general information ke liye hai. Avnideep products Ayurvedic wellness products hain. Koi bhi product shuru karne se pehle label par diye nirdesh follow karein. Individual results alag-alag ho sakte hain.</p>
 <h2>Aage padhein</h2>
 <div class="art-related">
 <a href="/blog/">Saare wellness guides</a>
 <a href="/shilajit/">6Pro Shilajit capsules</a>
-<a href="/pain-oil/">Warming Massage Oil</a>
+<a href="/massage-oil/">Warming Massage Oil</a>
 </div>
 </main>`;
 

@@ -23,7 +23,7 @@ const SITE = 'https://avnideepayurveda.in';
 // item id -> (landing page, expected price in INR)
 const EXPECTED = {
   'avn-6pro-001': { page: 'shilajit/index.html', price: 1000 },
-  'avn-oil-001': { page: 'pain-oil/index.html', price: 299 },
+  'avn-oil-001': { page: 'massage-oil/index.html', price: 299 },
   'avn-hair-001': { page: 'hair-oil/index.html', price: 399 },
   'avn-balm-001': { page: 'herbal-balm/index.html', price: 279 },
 };

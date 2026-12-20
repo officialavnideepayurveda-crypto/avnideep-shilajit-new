@@ -9,7 +9,7 @@ const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
 const dom = (rel) => new JSDOM(read(rel)).window.document;
 
 describe('scrolling reviews marquee (Glowasy-style, 2 opposite rows)', () => {
-  const pages = ['index.html', 'shilajit/index.html', 'pain-oil/index.html'];
+  const pages = ['index.html', 'shilajit/index.html', 'massage-oil/index.html'];
   const reviewMq = (d) => [...d.querySelectorAll('.revmq')].filter((m) =>
     (m.getAttribute('aria-label') || '').toLowerCase().includes('review'));
   const herbsMq = (d) => [...d.querySelectorAll('.revmq')].filter((m) =>
@@ -40,7 +40,7 @@ describe('scrolling reviews marquee (Glowasy-style, 2 opposite rows)', () => {
   }
 
   it('PDP herbs ride the same auto-scroll rows (shilajit 6, seamless halves)', () => {
-    // pain-oil ke ingredients carousel page se hata diye gaye hain (sirf reviews + checkout rakhe gaye)
+    // massage-oil ke ingredients carousel page se hata diye gaye hain (sirf reviews + checkout rakhe gaye)
     const counts = { 'shilajit/index.html': 6 };
     for (const page of Object.keys(counts)) {
       const d = dom(page);
@@ -67,12 +67,12 @@ describe('scrolling reviews marquee (Glowasy-style, 2 opposite rows)', () => {
   it('home mixes shilajit + oil reviews; PDP pages stay product-specific', () => {
     const home = reviewMq(dom('index.html'))[0].textContent;
     expect(home).toContain('Shilajit');
-    expect(home).toContain('Pain Oil');
-    const oil = reviewMq(dom('pain-oil/index.html'))[0].textContent;
+    expect(home).toContain('Warming Massage Oil');
+    const oil = reviewMq(dom('massage-oil/index.html'))[0].textContent;
     expect(oil).not.toContain('Shilajit');
     const shi = reviewMq(dom('shilajit/index.html'))[0].textContent;
     expect(shi).not.toContain('Warming Massage Oil');
-    expect(shi).not.toContain('Pain Oil');
+    expect(shi).not.toContain('Warming Massage Oil');
   });
 
   it('theme css drives the motion (opposite keyframes, hover pause, reduced-motion)', () => {
@@ -84,7 +84,7 @@ describe('scrolling reviews marquee (Glowasy-style, 2 opposite rows)', () => {
   });
 
   it('pages load the marquee css (cache-busted past rx20)', () => {
-    const versions = { 'index.html': 'rx30', 'shilajit/index.html': 'rx30', 'pain-oil/index.html': 'rx30' };
+    const versions = { 'index.html': 'rx30', 'shilajit/index.html': 'rx30', 'massage-oil/index.html': 'rx30' };
     for (const page of Object.keys(versions)) {
       expect(read(page), page).toContain('/assets/renee-theme.css?v=' + versions[page]);
       expect(read(page), page).not.toContain('/assets/renee-theme.css?v=rx20');

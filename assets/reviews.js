@@ -1,5 +1,5 @@
 /* AvdReviews — customer review form + approved reviews list.
-   Used on the Shilajit and Pain Oil product pages via the
+   Used on the Shilajit and Warming Massage Oil product pages via the
    [data-avd-reviews] widget. Submissions go to /api/reviews and stay
    hidden until an admin approves them. Rendering uses textContent
    only (no innerHTML with user data). */

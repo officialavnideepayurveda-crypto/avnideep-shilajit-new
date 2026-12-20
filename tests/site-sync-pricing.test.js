@@ -31,7 +31,7 @@ const settle = (ms = 50) => new Promise((r) => setTimeout(r, ms));
 describe('site-sync respects configured payment prices', () => {
   it('keeps the explicit COD / advance / prepaid values from /api/products', async () => {
     const dom = new JSDOM('<!doctype html><html><body></body></html>', {
-      url: 'https://avnideepayurveda.in/pain-oil/',
+      url: 'https://avnideepayurveda.in/massage-oil/',
       runScripts: 'dangerously',
       pretendToBeVisual: true,
       beforeParse(w) {

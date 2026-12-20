@@ -295,7 +295,7 @@ function trackFbEvent(eventName, params, eventId, userExtra) {
       var fmt = function(n){return '₹'+Number(n).toLocaleString('en-IN')};
       if(window.AVN_CHECKOUT && window.AVN_CHECKOUT.renderPayUI) window.AVN_CHECKOUT.renderPayUI((window.AVN_PAY && window.AVN_PAY.get && window.AVN_PAY.get()) || null);
       var nm = $('.summary .s-row span');
-      if(nm && !__mixed) nm.textContent = 'Avnideep Pain Oil (60ml)'+apPackN()+(directQty()>1?' \u2014 '+fmt(PK.cod/directQty())+' each':'');
+      if(nm && !__mixed) nm.textContent = 'Avnideep Warming Massage Oil (60ml)'+apPackN()+(directQty()>1?' \u2014 '+fmt(PK.cod/directQty())+' each':'');
       var svB = $('#sSave b');
       if(svB) svB.textContent = '- '+fmt(PK.cod-PK.pre);
     }catch(e){}
@@ -568,7 +568,7 @@ function trackFbEvent(eventName, params, eventId, userExtra) {
     // Build pre-filled WhatsApp URL with all order details
 
     function buildWhatsAppOrder(payload){
-      var msg = '*🛒 NEW ORDER - Avnideep Pain Oil*\n' +
+      var msg = '*🛒 NEW ORDER - Avnideep Warming Massage Oil*\n' +
         '━━━━━━━━━━━━━━━\n' +
         '🆔 Order ID: ' + payload.orderId + '\n' +
         '👤 Name: ' + payload.name + '\n' +

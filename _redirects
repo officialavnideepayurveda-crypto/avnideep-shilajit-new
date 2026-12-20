@@ -26,6 +26,11 @@
 # 404 catch-all — return 404 with Cloudflare's default page
 # (Cloudflare Workers Pages handles 404s automatically for unmatched routes)
 
+# Old list page URL renamed to Warming Massage Oil
+/pain-oil     /massage-oil/    301
+/pain-oil/    /massage-oil/    301
+/pain-oil/*   /massage-oil/:splat  301
+
 # Shortcuts
 /buy     /#checkout    301
 /order   /#checkout    301

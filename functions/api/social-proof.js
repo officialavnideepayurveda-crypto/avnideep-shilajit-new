@@ -14,7 +14,7 @@ function shortProduct(p) {
   if (/hair/i.test(s)) return 'Hair Oil';
   if (/balm/i.test(s)) return 'Herbal Balm';
   if (/shilajit/i.test(s)) return '6Pro Shilajit';
-  if (/oil/i.test(s)) return 'Pain Oil';
+  if (/oil/i.test(s)) return 'Warming Massage Oil';
   return 'Avnideep product';
 }
 

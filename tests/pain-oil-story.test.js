@@ -14,15 +14,15 @@ const HERBS = [
 
 const EXT_SCRIPT = /<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*<\/script>/g;
 
-describe('pain-oil saveweb-style story', () => {
-  const html = read('pain-oil/index.html');
-  const css = read('pain-oil/pain-oil-merge.css');
+describe('massage-oil saveweb-style story', () => {
+  const html = read('massage-oil/index.html');
+  const css = read('massage-oil/massage-oil-merge.css');
 
   it('renders the long-form story below Active Offers, above the product tabs', () => {
     expect(html).toContain('<div class="po-merge" id="p-story">');
     expect(html.indexOf('ap-offers-h')).toBeLessThan(html.indexOf('id="p-story"'));
     expect(html.indexOf('id="p-story"')).toBeLessThan(html.indexOf('<div class="wrap">'));
-    expect(html).toMatch(/pain-oil-merge\.css\?v=\d+/);
+    expect(html).toMatch(/massage-oil-merge\.css\?v=\d+/);
     expect(html).toContain('css/all.min.css?v=7');
     expect(html).not.toContain('class="hv-story"');
     expect(css).toContain('.pain-grid');
@@ -44,16 +44,16 @@ describe('pain-oil saveweb-style story', () => {
     expect(html).not.toContain('घुटने, कमर और जोड़ों के लिए');
     expect(html).not.toContain('Orthopaedic');
     expect(html).not.toContain('मुझे Diabetes है');
-    expect(html).not.toContain('joint-pain-oil-ke-fayde');
+    expect(html).not.toContain('joint-massage-oil-ke-fayde');
   });
 
   it('uses Avnideep herbs and product copy, not the reference site ingredients', () => {
-    expect(html).toContain('Avnideep Pain Oil में क्या है?');
+    expect(html).toContain('Avnideep Warming Massage Oil में क्या है?');
     const blocks = html.match(/class="ing-card"/g) || [];
     expect(blocks).toHaveLength(12);
     HERBS.forEach((herb) => {
       expect(html, herb).toContain(`herbs/circle/${herb}.webp`);
-      expect(existsSync(resolve(ROOT, 'pain-oil/herbs/circle', `${herb}.webp`)), herb).toBe(true);
+      expect(existsSync(resolve(ROOT, 'massage-oil/herbs/circle', `${herb}.webp`)), herb).toBe(true);
     });
     expect(html).not.toMatch(/Boswellia|Guggul|Ashwagandha|Shallaki|Dr\. JointPro/);
     expect(html).not.toContain('EssenceVeda');
@@ -64,7 +64,7 @@ describe('pain-oil saveweb-style story', () => {
     const srcs = [...story.matchAll(/src="([^"]+)"/g)].map((m) => m[1]);
     expect(srcs.length).toBeGreaterThanOrEqual(14);
     for (const src of srcs) {
-      expect(existsSync(resolve(ROOT, 'pain-oil', src)), src).toBe(true);
+      expect(existsSync(resolve(ROOT, 'massage-oil', src)), src).toBe(true);
     }
   });
 
@@ -96,7 +96,7 @@ describe('pain-oil saveweb-style story', () => {
 
   it('opens the story FAQ answers with the page\'s own accordion', async () => {
     const dom = new JSDOM(html.replace(EXT_SCRIPT, ''), {
-      url: 'https://avnideepayurveda.in/pain-oil/',
+      url: 'https://avnideepayurveda.in/massage-oil/',
       runScripts: 'dangerously',
       pretendToBeVisual: true,
       beforeParse(w) {

@@ -48,7 +48,7 @@
       img: 'https://cdn.avnideepayurveda.in/pain-oil/oil-1.png',
     mrp: 349, // COD 349; advance total 320 (₹100 now + ₹220 later); prepaid 299
       explicit: { advance: 320, prepaid: 299 },
-      url: '/pain-oil/'
+      url: '/massage-oil/'
     },
     shilajit2: {
       id: 'shilajit2', sku: 'AVN-6PRO-002',
@@ -69,14 +69,14 @@
       name: 'Warming Massage Oil', variant: 'Pack of 2',
       img: 'https://cdn.avnideepayurveda.in/home/assets/packs/oil-2.png',
     mrp: 698, // COD 698, prepaid 558
-      url: '/pain-oil/'
+      url: '/massage-oil/'
     },
     oil3: {
       id: 'oil3', sku: 'AVN-OIL-003',
       name: 'Warming Massage Oil', variant: 'Pack of 3',
       img: 'https://cdn.avnideepayurveda.in/home/assets/packs/oil-3.png',
     mrp: 1047, // COD 1047, prepaid 838
-      url: '/pain-oil/'
+      url: '/massage-oil/'
     },
     hair: {
       id: 'hair', sku: 'AVN-HAIR-001',
@@ -230,7 +230,7 @@
       list.innerHTML =
         '<div class="cart-empty">' +
         '<div class="e-ico">🛍️</div><b>Cart khaali hai</b>' +
-        '<p>Shilajit, Pain Oil, Hair Oil ya Balm add karein — COD available, free shipping</p>' +
+        '<p>Shilajit, Warming Massage Oil, Hair Oil ya Balm add karein — COD available, free shipping</p>' +
         '<a class="cart-btn2" href="/#products">Shop Bestsellers</a>' +
         '</div>';
     } else {
@@ -344,7 +344,7 @@
   function pageFromPath() {
     var p = '';
     try { p = String(location.pathname || ''); } catch (e) {}
-    if (/pain-oil/i.test(p)) return 'oil';
+    if (/massage-oil/i.test(p)) return 'oil';
     if (/hair-oil/i.test(p)) return 'hair';
     if (/herbal-balm/i.test(p)) return 'balm';
     if (/shilajit/i.test(p)) return 'shilajit';
@@ -961,7 +961,7 @@
           })
         : [
             { h: '/', t: 'Home' }, { h: '/shilajit/', t: 'Shilajit' },
-            { h: '/pain-oil/', t: 'Pain Oil' }, { h: '/#products', t: 'Bestsellers' },
+            { h: '/massage-oil/', t: 'Warming Massage Oil' }, { h: '/#products', t: 'Bestsellers' },
             { h: '/#reviews', t: 'Reviews' }, { h: '/contact-us', t: 'Contact' }
           ];
       var burger = null;

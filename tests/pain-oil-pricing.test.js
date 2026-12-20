@@ -32,9 +32,9 @@ const PACKS = [
 function bootPage({ cart } = {}) {
   const calls = [];
   const wa = [];
-  const html = read('pain-oil/index.html').replace(EXT_SCRIPT, '');
+  const html = read('massage-oil/index.html').replace(EXT_SCRIPT, '');
   const dom = new JSDOM(html, {
-    url: 'https://avnideepayurveda.in/pain-oil/',
+    url: 'https://avnideepayurveda.in/massage-oil/',
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     beforeParse(w) {
@@ -68,7 +68,7 @@ function bootPage({ cart } = {}) {
     w.document.body.appendChild(s);
   };
   inject('assets/cart.js');
-  inject('pain-oil/app-oil.v3.js');
+  inject('massage-oil/app-oil.v3.js');
   w.document.dispatchEvent(new w.Event('DOMContentLoaded', { bubbles: true }));
   return { w, calls, wa };
 }
@@ -288,8 +288,8 @@ describe('Pain Oil pricing: COD ₹349 / advance ₹320 / prepaid ₹299', () =>
 
   it('no stale ₹499 oil price is left anywhere in the checkout source', () => {
     const files = [
-      'assets/cart.js', 'assets/site-sync.js', 'pain-oil/index.html',
-      'pain-oil/app-oil.v3.js', 'functions/api/order.js', 'index.html',
+      'assets/cart.js', 'assets/site-sync.js', 'massage-oil/index.html',
+      'massage-oil/app-oil.v3.js', 'functions/api/order.js', 'index.html',
     ];
     for (const f of files) {
       const src = read(f);
@@ -298,8 +298,8 @@ describe('Pain Oil pricing: COD ₹349 / advance ₹320 / prepaid ₹299', () =>
       expect(src, `${f} still has the stale seeded oil MRP`).not.toMatch(/\b(499|998|1497)\b[^\n]*AVN-OIL/);
     }
     // configured MRPs are present
-    expect(read('pain-oil/index.html')).toContain("mrp:349");
-    expect(read('pain-oil/app-oil.v3.js')).toContain("{mrp:349,explicit:{advance:320,prepaid:299}");
+    expect(read('massage-oil/index.html')).toContain("mrp:349");
+    expect(read('massage-oil/app-oil.v3.js')).toContain("{mrp:349,explicit:{advance:320,prepaid:299}");
     expect(read('functions/api/order.js')).toContain('oil:      [349, 698, 1047]');
   });
 });

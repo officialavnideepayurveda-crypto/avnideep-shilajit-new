@@ -1,4 +1,4 @@
-/* Floating WhatsApp button (home + Shilajit/Pain Oil PDPs).
+/* Floating WhatsApp button (home + Shilajit/Warming Massage Oil PDPs).
    Message comes from the script tag: data-msg="...". The button sits
    above the mobile sticky buy bar (bottom:88px) and below every
    overlay (cart drawer, checkout popup), so it never blocks them. */

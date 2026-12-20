@@ -86,6 +86,6 @@ describe('GET /api/social-proof', () => {
     expect(text).not.toContain('9999999999');
     expect(text).not.toContain('Home 1');
     const data = JSON.parse(text);
-    expect(data.last.product_short).toBe('Pain Oil');
+    expect(data.last.product_short).toBe('Warming Massage Oil');
   });
 });

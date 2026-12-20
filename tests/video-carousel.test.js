@@ -9,9 +9,9 @@ const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
 
 const PAGES = [
   // duplicate /home page removed — the real homepage is now index.html at the repo root
-  // Home carries the five pain-oil reels plus the shilajit reel.
+  // Home carries the five massage-oil reels plus the shilajit reel.
   { label: 'home', file: 'index.html', videos: 6 },
-  { label: 'pain-oil', file: 'pain-oil/index.html', videos: 5 },
+  { label: 'massage-oil', file: 'massage-oil/index.html', videos: 5 },
 ];
 
 function load(file) {

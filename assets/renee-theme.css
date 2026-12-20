@@ -440,7 +440,7 @@ ol.steps{margin:14px 0 0 20px;display:grid;gap:10px;font-size:14.5px}
 .eyebrow{color:var(--rx-rose);background:#FBE7EC;border:1px solid #F5CFDA}
 
 /* ==========================================================================
-   8) INLINE CHECKOUT (pain-oil .ayur-checkout) → clean Renee/Shopify card
+   8) INLINE CHECKOUT (massage-oil .ayur-checkout) → clean Renee/Shopify card
    ========================================================================== */
 #checkout{max-width:720px;margin:26px auto}
 .checkout.ayur-checkout{background:#fff;border:1px solid var(--rx-line);border-radius:22px;box-shadow:var(--rx-shadow-lg);padding:26px 22px;text-align:center}

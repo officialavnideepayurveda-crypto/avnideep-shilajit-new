@@ -69,7 +69,7 @@ describe('admin-catalog "ADD" stays in sync with the cart', () => {
 });
 
 describe('every product page is discoverable', () => {
-  const PRODUCTS = ['shilajit', 'pain-oil', 'hair-oil', 'herbal-balm'];
+  const PRODUCTS = ['shilajit', 'massage-oil', 'hair-oil', 'herbal-balm'];
 
   it('sitemap.xml lists all four product pages', () => {
     const sitemap = read('sitemap.xml');
@@ -89,7 +89,7 @@ describe('every product page is discoverable', () => {
   it('the homepage "In the Spotlight" grid shows one card per product', () => {
     const grid = read('index.html').match(/<section[^>]*id="products"[\s\S]*?<\/section>/)[0];
     expect((grid.match(/class="rx-pcard"/g) || []).length, 'card count').toBe(4);
-    const expected = [['shilajit', 'shilajit'], ['pain-oil', 'oil'], ['hair-oil', 'hair'], ['herbal-balm', 'balm']];
+    const expected = [['shilajit', 'shilajit'], ['massage-oil', 'oil'], ['hair-oil', 'hair'], ['herbal-balm', 'balm']];
     for (const [path, cartId] of expected) {
       expect(grid, path).toContain('href="/' + path + '/"');
       expect(grid, path + ' add-to-cart').toContain('data-cart-add="' + cartId + '"');
@@ -100,7 +100,7 @@ describe('every product page is discoverable', () => {
     const PAGES = [
       'index.html', 'about-us.html', 'contact-us.html', 'disclaimer.html',
       'privacy-policy.html', 'refund-policy.html', 'shipping-policy.html',
-      'terms-and-conditions.html', 'shilajit/index.html', 'pain-oil/index.html',
+      'terms-and-conditions.html', 'shilajit/index.html', 'massage-oil/index.html',
       'hair-oil/index.html', 'herbal-balm/index.html',
     ];
     for (const page of PAGES) {

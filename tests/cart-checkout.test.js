@@ -12,9 +12,9 @@ function bootCart(pathname) {
     '<a href="/shilajit/" data-cart-add="shilajit">Add pack 1</a>' +
     '<a href="/shilajit/" data-cart-add="shilajit2">Add pack 2</a>' +
     '<a href="/shilajit/" data-cart-add="shilajit3">Add pack 3</a>' +
-    '<a href="/pain-oil/" data-cart-add="oil">Add oil 1</a>' +
-    '<a href="/pain-oil/" data-cart-add="oil2">Add oil pack 2</a>' +
-    '<a href="/pain-oil/" data-cart-add="oil3">Add oil pack 3</a>' +
+    '<a href="/massage-oil/" data-cart-add="oil">Add oil 1</a>' +
+    '<a href="/massage-oil/" data-cart-add="oil2">Add oil pack 2</a>' +
+    '<a href="/massage-oil/" data-cart-add="oil3">Add oil pack 3</a>' +
     '<button type="button" data-cart-checkout>Checkout</button>' +
     '<script>' + read('assets/cart.js') + '</script>' +
     '</body></html>';
@@ -57,7 +57,7 @@ describe('cart checkout button: every cart opens the order popup (WhatsApp is on
   });
 
   it('oil Pack 1 + Pack 3 -> popup with oil Pack of 3', () => {
-    const w = bootCart('/pain-oil/');
+    const w = bootCart('/massage-oil/');
     click(w, '[data-cart-add="oil"]');
     click(w, '[data-cart-add="oil3"]');
     click(w, '[data-cart-checkout]');
@@ -134,7 +134,7 @@ describe('cart drawer total: no shipping fee is ever added', () => {
   };
 
   it('a single oil pack shows FREE delivery and the configured prepaid total', () => {
-    const w = bootCart('/pain-oil/');
+    const w = bootCart('/massage-oil/');
     click(w, '[data-cart-add="oil"]'); // MRP 349, configured prepaid 299
     openDrawer(w);
     const dr = w.document.querySelector('.cart-dr');
@@ -151,7 +151,7 @@ describe('cart drawer total: no shipping fee is ever added', () => {
   });
 
   it('a deliberate COD choice quotes ₹349 in the drawer', () => {
-    const w = bootCart('/pain-oil/');
+    const w = bootCart('/massage-oil/');
     w.localStorage.setItem('avn_pay_pref', 'C');
     click(w, '[data-cart-add="oil"]');
     openDrawer(w);
@@ -162,7 +162,7 @@ describe('cart drawer total: no shipping fee is ever added', () => {
   });
 
   it('the WhatsApp order text lines carry no shipping fee either', () => {
-    const w = bootCart('/pain-oil/');
+    const w = bootCart('/massage-oil/');
     click(w, '[data-cart-add="oil"]');
     w.document.body.insertAdjacentHTML('beforeend', '<button type="button" data-cart-wa>WA</button>');
     click(w, '[data-cart-wa]');

@@ -35,8 +35,8 @@ function payCfg(over = {}) {
 
 const PAGES = [
   {
-    name: 'pain oil', html: 'pain-oil/index.html', app: 'pain-oil/app-oil.v3.js',
-    url: 'https://avnideepayurveda.in/pain-oil/',
+    name: 'pain oil', html: 'massage-oil/index.html', app: 'massage-oil/app-oil.v3.js',
+    url: 'https://avnideepayurveda.in/massage-oil/',
     mrp: 349, cod: 349, adv: 320, pre: 299, pack: 'oil',
   },
   {

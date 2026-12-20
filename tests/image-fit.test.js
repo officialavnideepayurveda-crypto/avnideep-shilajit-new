@@ -60,7 +60,7 @@ describe('image fit: intrinsic width/height attributes never out-rank CSS', () =
     const pages = [
       'index.html', 'about-us.html', 'contact-us.html', 'disclaimer.html',
       'privacy-policy.html', 'refund-policy.html', 'shipping-policy.html',
-      'terms-and-conditions.html', 'pain-oil/index.html', 'shilajit/index.html',
+      'terms-and-conditions.html', 'massage-oil/index.html', 'shilajit/index.html',
       'hair-oil/index.html', 'herbal-balm/index.html',
     ];
     pages.forEach((p) => expect(read(p), p).toContain('/assets/renee-theme.css?v=rx30'));

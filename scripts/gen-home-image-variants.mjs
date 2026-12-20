@@ -54,7 +54,7 @@ const AVIF = [
   // product cards - main photo + hover photo
   ['home/assets/shilajit-1-900.webp', 'home/assets/shilajit-1-400.avif', 400, 52],
   ['home/assets/shilajit-2-900.webp', 'home/assets/shilajit-2-400.avif', 400, 52],
-  ['pain-oil/oil-1-900.webp', 'pain-oil/oil-1-400.avif', 400, 52],
+  ['massage-oil/oil-1-900.webp', 'massage-oil/oil-1-400.avif', 400, 52],
   ['home/assets/oil-2-900.webp', 'home/assets/oil-2-400.avif', 400, 52],
   ['hair-oil/gallery/g1-900.webp', 'hair-oil/gallery/g1-400.avif', 400, 52],
   ['hair-oil/gallery/g2-900.webp', 'hair-oil/gallery/g2-400.avif', 400, 52],

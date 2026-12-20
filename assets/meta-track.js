@@ -269,7 +269,7 @@
   }
 
   /* Which product is this page actually selling? AddPaymentInfo and Purchase
-     used to hardcode the Shilajit SKU, so hair-oil / pain-oil / balm checkouts
+     used to hardcode the Shilajit SKU, so hair-oil / massage-oil / balm checkouts
      were attributed to Shilajit in Meta. Pages can override by setting
      window.AVN_PAGE_PRODUCT = { id, name, value }. */
   function pageProduct() {
@@ -277,7 +277,7 @@
     if (override && override.id) return override;
     var p = String(location.pathname || '').toLowerCase();
     if (p.indexOf('hair-oil') >= 0) return { id: 'avn-hair-001', name: 'Avnideep Herbal Hair Oil' };
-    if (p.indexOf('pain-oil') >= 0) return { id: 'avn-oil-001', name: 'Avnideep Warming Massage Oil' };
+    if (p.indexOf('massage-oil') >= 0) return { id: 'avn-oil-001', name: 'Avnideep Warming Massage Oil' };
     if (p.indexOf('herbal-balm') >= 0) return { id: 'avn-balm-001', name: 'Avnideep Herbal Balm' };
     return { id: 'avn-6pro-001', name: 'Avnideep 6Pro Shilajit Capsules' };
   }

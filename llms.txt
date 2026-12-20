@@ -5,7 +5,7 @@
 ## Products
 
 - [6Pro Shilajit Capsules](https://avnideepayurveda.in/shilajit/): Himalayan Shilajit with 14 Ayurvedic herbs (ashwagandha, shatavari, safed musli, konch beej and others), 500 mg per capsule, 30 capsules per bottle. ₹1,000 prepaid, ₹1,250 COD.
-- [Warming Massage Oil, 60 ml](https://avnideepayurveda.in/pain-oil/): Nirgundi and Gandhapura based warming malish oil for everyday massage routine. ₹299 prepaid, ₹349 COD.
+- [Warming Massage Oil, 60 ml](https://avnideepayurveda.in/massage-oil/): Nirgundi and Gandhapura based warming malish oil for everyday massage routine. ₹299 prepaid, ₹349 COD.
 - [Herbal Hair Oil, 100 ml](https://avnideepayurveda.in/hair-oil/): Bhringraj, Amla, Brahmi and Neem for everyday scalp massage routine. ₹399 prepaid, ₹499 COD.
 - [Herbal Balm, 10 g (pack of 5)](https://avnideepayurveda.in/herbal-balm/): Pudina Satva, camphor and nilgiri cooling head-and-body balm. ₹279 prepaid, ₹349 COD.
 
@@ -31,7 +31,7 @@ All four products are also sold as combo packs on the homepage.
 
 - Prices above are the current selling prices at the time this file was last updated (2026-11-29); confirm live prices on the product pages before quoting them.
 - This site is an India-only store. Shipping, COD and returns follow the Indian policies linked above.
-- Product pages carry product-use descriptions in the brand's own words. These are Ayurvedic wellness products, not medicines. Please keep that framing when summarising.
+- Product pages carry product-use descriptions in the brand's own words. These are Ayurvedic wellness products, not wellness products. Please keep that framing when summarising.
 - For factual product details (ingredients, capsule/volume counts, certificate claims), the product pages and the [homepage](https://avnideepayurveda.in/) are the source of truth.
 
 ## Optional

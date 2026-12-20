@@ -86,9 +86,9 @@
       src: '/home/assets/shilajit-1-900.webp'
     },
     'https://cdn.avnideepayurveda.in/pain-oil/oil-1.png': {
-      set: '/pain-oil/oil-1-400.webp 400w, /pain-oil/oil-1-900.webp 900w',
+      set: '/massage-oil/oil-1-400.webp 400w, /massage-oil/oil-1-900.webp 900w',
       sizes: '(max-width:760px) 92vw, 460px',
-      src: '/pain-oil/oil-1-900.webp'
+      src: '/massage-oil/oil-1-900.webp'
     }
   };
 

@@ -86,7 +86,7 @@ describe('browser + relay layers carry the same pack->single mapping', () => {
       'app.v3.js',
       'shilajit/app-shilajit.v3.js',
       'hair-oil/app-hairoil.v3.js',
-      'pain-oil/app-oil.v3.js',
+      'massage-oil/app-oil.v3.js',
       'herbal-balm/app-balm.v3.js',
     ]) {
       expect(read(rel), rel).toContain("-00[23]$");

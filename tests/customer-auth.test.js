@@ -158,7 +158,7 @@ describe('auth styles + wiring (site must not break)', () => {
     const pages = [
       'index.html',
       'shilajit/index.html',
-      'pain-oil/index.html',
+      'massage-oil/index.html',
       'about-us.html',
       'contact-us.html',
     ];

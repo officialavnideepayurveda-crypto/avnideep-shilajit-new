@@ -91,9 +91,9 @@ const lineTexts = (w) => [...w.document.querySelectorAll('.summary .s-row[data-c
 const advanceRows = (w) => [...w.document.querySelectorAll('.summary .s-row[data-adv-row]')].map((r) => r.textContent);
 
 // The exact screenshot cart: Pain Oil (60ml) pack of 2 + Shilajit pack of 2.
-// On the pain-oil PDP (oil is the last item, so checkout stays on this page).
-const OIL_PAGE = 'pain-oil/index.html';
-const OIL_APP = 'pain-oil/app-oil.v3.js';
+// On the massage-oil PDP (oil is the last item, so checkout stays on this page).
+const OIL_PAGE = 'massage-oil/index.html';
+const OIL_APP = 'massage-oil/app-oil.v3.js';
 // MRPs: shilajit pack of 2 = 2,500, oil pack of 2 = 698. COD = MRP.
 const SCREENSHOT_CART = { shilajit2: 1, oil2: 1 };
 const SCREENSHOT_COD = 2500 + 698;                 // 3198
@@ -102,7 +102,7 @@ const SCREENSHOT_PREPAID = 2000 + 558;             // 2558 (20% off)
 describe('order summary prices each product, not the grand total', () => {
   it('mixed cart: product row shows the cart subtotal and each item its own price (COD)', async () => {
     const { w, wa } = bootPage(OIL_PAGE, OIL_APP, {
-      cart: SCREENSHOT_CART, url: 'https://avnideepayurveda.in/pain-oil/',
+      cart: SCREENSHOT_CART, url: 'https://avnideepayurveda.in/massage-oil/',
     });
     await openFromCart(w);
     await selectPay(w, 'cod');
@@ -140,7 +140,7 @@ describe('order summary prices each product, not the grand total', () => {
 
   it('mixed cart prepaid: subtotal stays COD, discount row bridges to the prepaid total', async () => {
     const { w } = bootPage(OIL_PAGE, OIL_APP, {
-      cart: SCREENSHOT_CART, url: 'https://avnideepayurveda.in/pain-oil/',
+      cart: SCREENSHOT_CART, url: 'https://avnideepayurveda.in/massage-oil/',
     });
     await openFromCart(w);
     await selectPay(w, 'prepaid');
@@ -163,7 +163,7 @@ describe('order summary prices each product, not the grand total', () => {
 
   it('single-product cart is unchanged: one pack price, no per-item rows', async () => {
     const { w } = bootPage(OIL_PAGE, OIL_APP, {
-      cart: { oil: 1 }, url: 'https://avnideepayurveda.in/pain-oil/',
+      cart: { oil: 1 }, url: 'https://avnideepayurveda.in/massage-oil/',
     });
     await openFromCart(w);
     await selectPay(w, 'cod');
@@ -172,12 +172,12 @@ describe('order summary prices each product, not the grand total', () => {
     expect(txt(w, 'sAmt')).toBe('₹349');
     expect(txt(w, 'sTot')).toBe('₹349');
     expect(w.document.querySelectorAll('.summary .s-row[data-cart-line]').length).toBe(0);
-    expect(w.document.querySelector('.summary .s-row span').textContent).toContain('Pain Oil');
+    expect(w.document.querySelector('.summary .s-row span').textContent).toContain('Warming Massage Oil');
   });
 
   it('the money sent to /api/order and Razorpay is the verified cart total', async () => {
     const { w, calls } = bootPage(OIL_PAGE, OIL_APP, {
-      cart: SCREENSHOT_CART, url: 'https://avnideepayurveda.in/pain-oil/',
+      cart: SCREENSHOT_CART, url: 'https://avnideepayurveda.in/massage-oil/',
     });
     await openFromCart(w);
     await selectPay(w, 'cod');
@@ -208,7 +208,7 @@ describe('order summary prices each product, not the grand total', () => {
 describe('every cart line is priced from its own unit price and quantity', () => {
   it('two packs of the same product are two separate lines, not one pack total', async () => {
     const { w } = bootPage(OIL_PAGE, OIL_APP, {
-      cart: { oil: 1, oil2: 1 }, url: 'https://avnideepayurveda.in/pain-oil/',
+      cart: { oil: 1, oil2: 1 }, url: 'https://avnideepayurveda.in/massage-oil/',
     });
     await openFromCart(w);
     await selectPay(w, 'cod');
@@ -235,7 +235,7 @@ describe('every cart line is priced from its own unit price and quantity', () =>
 
   it('quantity > 1 multiplies the unit price, for the summary and the order', async () => {
     const { w, calls } = bootPage(OIL_PAGE, OIL_APP, {
-      cart: { oil: 2 }, url: 'https://avnideepayurveda.in/pain-oil/',
+      cart: { oil: 2 }, url: 'https://avnideepayurveda.in/massage-oil/',
     });
     await openFromCart(w);
     await selectPay(w, 'cod');
@@ -264,7 +264,7 @@ describe('every cart line is priced from its own unit price and quantity', () =>
 
   it('a direct Buy Now order uses the PDP quantity, not one pack', async () => {
     const { w, calls } = bootPage(OIL_PAGE, OIL_APP, {
-      url: 'https://avnideepayurveda.in/pain-oil/',
+      url: 'https://avnideepayurveda.in/massage-oil/',
     });
     w.document.getElementById('apQtyVal').textContent = '2';
     w.openOrderPopup();
@@ -292,7 +292,7 @@ describe('every cart line is priced from its own unit price and quantity', () =>
   it('admin/DB price overrides reach every line and the total', async () => {
     const { w } = bootPage(OIL_PAGE, OIL_APP, {
       cart: { shilajit: 1, oil2: 1 },
-      url: 'https://avnideepayurveda.in/pain-oil/',
+      url: 'https://avnideepayurveda.in/massage-oil/',
       admin: {
         shilajit: { name: '6Pro Shilajit Capsules', sku: 'AVN-6PRO-001', cod: 1300, prepaid: 1050, mrp: 2500 },
         oil2: { name: 'Warming Massage Oil', sku: 'AVN-OIL-002', cod: 599, prepaid: 479, mrp: 800 },

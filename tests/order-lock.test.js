@@ -45,7 +45,7 @@ const settle = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 
 const PAGES = [
   ['shilajit/index.html', 'https://avnideepayurveda.in/shilajit/', 'shilajit/app-shilajit.v3.js'],
-  ['pain-oil/index.html', 'https://avnideepayurveda.in/pain-oil/', 'pain-oil/app-oil.v3.js'],
+  ['massage-oil/index.html', 'https://avnideepayurveda.in/massage-oil/', 'massage-oil/app-oil.v3.js'],
   ['hair-oil/index.html', 'https://avnideepayurveda.in/hair-oil/', 'hair-oil/app-hairoil.v3.js'],
   ['herbal-balm/index.html', 'https://avnideepayurveda.in/herbal-balm/', 'herbal-balm/app-balm.v3.js'],
 ];
@@ -94,7 +94,7 @@ describe('a customer who already ordered still gets the checkout form', () => {
     const bundles = [
       'app.v3.js',
       'shilajit/app-shilajit.v3.js',
-      'pain-oil/app-oil.v3.js',
+      'massage-oil/app-oil.v3.js',
       'hair-oil/app-hairoil.v3.js',
       'herbal-balm/app-balm.v3.js',
     ];

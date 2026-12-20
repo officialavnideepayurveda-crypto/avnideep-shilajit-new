@@ -96,7 +96,7 @@ describe('the shared MRP rule', () => {
   it('every catalogue file derives cod/prepaid from mrp (no hard-coded pairs)', () => {
     const files = [
       'assets/cart.js',
-      'pain-oil/index.html', 'pain-oil/app-oil.v3.js',
+      'massage-oil/index.html', 'massage-oil/app-oil.v3.js',
       'shilajit/index.html', 'shilajit/app-shilajit.v3.js',
       'hair-oil/index.html', 'hair-oil/app-hairoil.v3.js',
       'herbal-balm/index.html', 'herbal-balm/app-balm.v3.js',

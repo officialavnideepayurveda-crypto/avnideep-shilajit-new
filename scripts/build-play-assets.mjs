@@ -62,7 +62,7 @@ const BASE = process.env.BASE_URL || "https://avnideepayurveda.in";
 const PAGES = [
   { name: "home", path: "/" },
   { name: "shilajit", path: "/shilajit/" },
-  { name: "pain-oil", path: "/pain-oil/" },
+  { name: "massage-oil", path: "/massage-oil/" },
   { name: "hair-oil", path: "/hair-oil/" },
 ];
 

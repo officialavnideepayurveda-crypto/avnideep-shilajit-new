@@ -9,7 +9,7 @@ const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
 const PAGES = {
   // duplicate /home page removed — the real homepage is now index.html at the repo root
   home: readFileSync(resolve(ROOT, 'index.html'), 'utf8'),
-  painOil: readFileSync(resolve(ROOT, 'pain-oil/index.html'), 'utf8'),
+  painOil: readFileSync(resolve(ROOT, 'massage-oil/index.html'), 'utf8'),
   shilajit: readFileSync(resolve(ROOT, 'shilajit/index.html'), 'utf8'),
 };
 
@@ -35,7 +35,7 @@ function localImages(html, pageDir) {
 }
 
 describe('checkout hooks stay wired', () => {
-  it('pain-oil + shilajit keep every popup + form id the checkout JS needs', () => {
+  it('massage-oil + shilajit keep every popup + form id the checkout JS needs', () => {
     for (const html of [PAGES.painOil, PAGES.shilajit]) {
       for (const id of POPUP_IDS) {
         expect(html.includes(`id="${id}"`) || html.includes(`id='${id}'`), id).toBe(true);
@@ -62,7 +62,7 @@ describe('checkout hooks stay wired', () => {
 
   it('every local image referenced by the 3 pages exists on disk', () => {
     const missing = [];
-    for (const [html, dir] of [[PAGES.home, ''], [PAGES.painOil, 'pain-oil'], [PAGES.shilajit, 'shilajit']]) {
+    for (const [html, dir] of [[PAGES.home, ''], [PAGES.painOil, 'massage-oil'], [PAGES.shilajit, 'shilajit']]) {
       for (const disk of localImages(html, dir)) {
         if (!existsSync(disk)) missing.push(disk.replace(ROOT, ''));
       }
@@ -75,7 +75,7 @@ describe('checkout hooks stay wired', () => {
     // video-play ViewContents are action-gated and must not be counted here
     const homeVC = (PAGES.home.match(/fbq\(\s*'track'\s*,\s*'ViewContent',\{content_name:'AVN-HOME'/g) || []).length;
     expect(homeVC, 'home page ViewContent').toBe(1);
-    for (const [label, html] of [['pain-oil', PAGES.painOil], ['shilajit', PAGES.shilajit]]) {
+    for (const [label, html] of [['massage-oil', PAGES.painOil], ['shilajit', PAGES.shilajit]]) {
       const head = html.slice(0, html.indexOf('</head>'));
       const headVC = (head.match(/fbq\(\s*'track'\s*,\s*'ViewContent'/g) || []).length;
       expect(headVC, `${label} head ViewContent`).toBe(1);

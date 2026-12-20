@@ -2,10 +2,10 @@
 /**
  * Naya blog post banane ka ek-command tool.
  *
- *   node scripts/new-blog-post.mjs --slug=joint-pain-oil-ke-fayde \
- *     --title="Joint Pain Oil Ke Fayde: Jodon Ke Dard Ka Ayurvedic Oil" \
+ *   node scripts/new-blog-post.mjs --slug=joint-massage-oil-ke-fayde \
+ *     --title="Joint Warming Massage Oil Ke Fayde: Jodon Ke Dard Ka Ayurvedic Oil" \
  *     --desc="140–160 characters ka meta description" \
- *     [--cta=/pain-oil/] [--image=/pain-oil/oil-1.png] [--date=2026-11-01] [--dry-run]
+ *     [--cta=/massage-oil/] [--image=/massage-oil/oil-1.png] [--date=2026-11-01] [--dry-run]
  *
  * Kya karta hai:
  *   1. blog/<slug>/index.html ko blog/_template.html se banata hai
@@ -30,7 +30,7 @@ const args = Object.fromEntries(
 if (args.help || !args.slug) {
   console.log(`Usage:
   node scripts/new-blog-post.mjs --slug=<url-slug> --title="<title>" --desc="<meta description>"
-       [--cta=/pain-oil/] [--image=/pain-oil/oil-1.png] [--date=YYYY-MM-DD] [--dry-run]
+       [--cta=/massage-oil/] [--image=/massage-oil/oil-1.png] [--date=YYYY-MM-DD] [--dry-run]
 
 Slug sirf chhote letters, digits aur hyphen ho sakta hai (e.g. shilajit-ke-fayde).`);
   process.exit(args.slug ? 1 : 0);

@@ -85,7 +85,7 @@ Suggested screenshot order in the listing (first two are what users see in searc
 1. `phone-1-home.png` — storefront
 2. `phone-2-shilajit.png` — flagship product page
 3. `phone-4-hair-oil.png`
-4. `phone-3-pain-oil.png`
+4. `phone-3-massage-oil.png`
 
 ## Data safety form (App content → Data safety)
 

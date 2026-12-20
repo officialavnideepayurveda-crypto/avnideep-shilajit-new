@@ -121,7 +121,7 @@ describe('payment step shows AND charges the pack the customer selected', () => 
   });
 
   it('pain oil: opening checkout shows pack 2 / 3 amounts', () => {
-    const { w } = bootPage('pain-oil/index.html', 'https://avnideepayurveda.in/pain-oil/');
+    const { w } = bootPage('massage-oil/index.html', 'https://avnideepayurveda.in/massage-oil/');
 
     // MRP 349 / 698 / 1,047 — COD = MRP, prepaid = MRP - 20%
     setPack(w, 'oil', 0); openCheckout(w, { prepaid: true });
@@ -274,8 +274,8 @@ describe('payment step shows AND charges the pack the customer selected', () => 
   });
 
   it('pain oil prepaid Pack of 2: order + Razorpay carry 558', async () => {
-    const { w, calls } = bootPage('pain-oil/index.html', 'https://avnideepayurveda.in/pain-oil/', {
-      app: true, appRel: 'pain-oil/app-oil.v3.js',
+    const { w, calls } = bootPage('massage-oil/index.html', 'https://avnideepayurveda.in/massage-oil/', {
+      app: true, appRel: 'massage-oil/app-oil.v3.js',
     });
     setPack(w, 'oil', 1);
     openCheckout(w, { prepaid: true });
@@ -302,7 +302,7 @@ describe('cart checkout hands the cart item pack to the payment step', () => {
     const html = '<!doctype html><html><body>' +
       '<a href="/shilajit/" data-cart-add="shilajit">Add pack 1</a>' +
       '<a href="/shilajit/" data-cart-add="shilajit3">Add pack 3</a>' +
-      '<a href="/pain-oil/" data-cart-add="oil2">Add oil pack 2</a>' +
+      '<a href="/massage-oil/" data-cart-add="oil2">Add oil pack 2</a>' +
       '<a href="/hair-oil/" data-cart-add="hair2">Add hair pack 2</a>' +
       '<a href="/herbal-balm/" data-cart-add="balm3">Add balm pack 3</a>' +
       '<button type="button" data-cart-checkout>Checkout</button>' +
@@ -332,7 +332,7 @@ describe('cart checkout hands the cart item pack to the payment step', () => {
   });
 
   it('Pain oil Pack of 2 -> avn_pack = oil pack 2', () => {
-    const w = bootCart('/pain-oil/');
+    const w = bootCart('/massage-oil/');
     click(w, '[data-cart-add="oil2"]');
     click(w, '[data-cart-checkout]');
     expect(JSON.parse(w.localStorage.getItem('avn_pack'))).toEqual({ page: 'oil', i: 1 });
@@ -368,7 +368,7 @@ describe('cart checkout hands the cart item pack to the payment step', () => {
 
 describe('no pack-of-1 hard-coding left in the checkout code', () => {
   const shilajit = read('shilajit/index.html');
-  const oil = read('pain-oil/index.html');
+  const oil = read('massage-oil/index.html');
 
   it('shilajit inline checkout reads the pack instead of 999/1250 literals', () => {
     expect(shilajit).not.toMatch(/m === 'prepaid' \? 999 : 1250/);
@@ -377,7 +377,7 @@ describe('no pack-of-1 hard-coding left in the checkout code', () => {
     expect(shilajit).toContain('coPackLabel()');
   });
 
-  it('pain-oil inline checkout reads the pack instead of 249 literals', () => {
+  it('massage-oil inline checkout reads the pack instead of 249 literals', () => {
     expect(oil).not.toMatch(/m === 'prepaid' \? 249 : 249/);
     expect(oil).not.toContain("amount: m==='prepaid'?249:249");
     expect(oil).toContain('function coPack()');
@@ -385,7 +385,7 @@ describe('no pack-of-1 hard-coding left in the checkout code', () => {
   });
 
   it('app bundles stay pack-aware', () => {
-    for (const f of ['shilajit/app-shilajit.v3.js', 'pain-oil/app-oil.v3.js', 'hair-oil/app-hairoil.v3.js', 'herbal-balm/app-balm.v3.js']) {
+    for (const f of ['shilajit/app-shilajit.v3.js', 'massage-oil/app-oil.v3.js', 'hair-oil/app-hairoil.v3.js', 'herbal-balm/app-balm.v3.js']) {
       const src = read(f);
       expect(src, f).toMatch(/apPack\(\)\.pre[\s\S]{0,80}apPack\(\)\.cod/);
       expect(src, f).toMatch(/m\s*===\s*'advance'/);
@@ -425,7 +425,7 @@ describe('no pack-of-1 hard-coding left in the checkout code', () => {
     expect(read('hair-oil/index.html')).toContain('app-hairoil.v3.js?v=20261022prepaid');
     expect(read('herbal-balm/index.html')).toContain('app-balm.v3.js?v=20261022prepaid');
     // cart.js changed too -> every page that loads it must use the new URL
-    for (const page of ['index.html', 'shilajit/index.html', 'pain-oil/index.html', 'hair-oil/index.html', 'herbal-balm/index.html']) {
+    for (const page of ['index.html', 'shilajit/index.html', 'massage-oil/index.html', 'hair-oil/index.html', 'herbal-balm/index.html']) {
       expect(read(page), page).toContain('/assets/cart.js?v=rx34');
       expect(read(page), page).not.toContain('/assets/cart.js?v=rx33');
       expect(read(page), page).toContain('/assets/site-sync.js?v=5');
@@ -438,7 +438,7 @@ describe('no pack-of-1 hard-coding left in the checkout code', () => {
     // returning browsers pin one copy — which is exactly how a fixed cart.js
     // stayed invisible while its ?v= token was not bumped.
     const pages = [
-      'index.html', 'shilajit/index.html', 'pain-oil/index.html',
+      'index.html', 'shilajit/index.html', 'massage-oil/index.html',
       'hair-oil/index.html', 'herbal-balm/index.html', 'about-us.html',
       'contact-us.html', 'privacy-policy.html', 'refund-policy.html',
       'shipping-policy.html', 'terms-and-conditions.html', 'disclaimer.html',

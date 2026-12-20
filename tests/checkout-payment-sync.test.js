@@ -33,7 +33,7 @@ function boot({ choice } = {}) {
     `<script>${CART_JS}</script></body></html>`;
 
   const dom = new JSDOM(html, {
-    url: "https://avnideepayurveda.in/pain-oil/",
+    url: "https://avnideepayurveda.in/massage-oil/",
     runScripts: "dangerously",
     pretendToBeVisual: true,
     beforeParse(w) {
